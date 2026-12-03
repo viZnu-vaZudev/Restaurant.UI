@@ -48,6 +48,8 @@
       @for (item of tables(); track item.title) {
         <restaurant-saas-table class="surface" [table]="item" />
       }
+    }
+    @if (readyPage() === page()) {
       @for (action of actions(); track action.id) {
         <restaurant-saas-action class="surface" [action]="action" />
       }

@@ -24,6 +24,7 @@ export class AdminWorkspace {
   protected readonly pending = signal(false);
   protected readonly error = signal('');
   protected readonly initialized = signal(false);
+  protected readonly readyPage = signal<AdminPage | undefined>(undefined);
   protected readonly tenantId = signal('');
   protected readonly planId = signal('');
   protected readonly tenants = signal<Schemas['Tenant'][]>([]);
@@ -142,7 +143,9 @@ export class AdminWorkspace {
   }
 
   protected show(page: AdminPage): void {
+    if (this.page() === page) return;
     this.page.set(page);
+    this.readyPage.set(undefined);
     this.access.set(undefined);
     void this.load();
   }
@@ -236,6 +239,7 @@ export class AdminWorkspace {
           }
           break;
       }
+      if (!signal.aborted) this.readyPage.set(this.page());
     } catch (error) {
       if (!signal.aborted) this.error.set(failureMessage(error));
     } finally {
