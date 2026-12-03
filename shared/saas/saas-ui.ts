@@ -79,7 +79,7 @@ export function rupees(minor: number): string {
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(minor / 100);
 }
 
-export function dateTime(value: string | null): string {
+export function dateTime(value: string | null | undefined): string {
   return value ? new Intl.DateTimeFormat('en-IN', {
     dateStyle: 'medium',
     timeStyle: 'short',

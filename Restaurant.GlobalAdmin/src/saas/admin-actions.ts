@@ -114,7 +114,7 @@ export function adminActions(page: AdminPage, model: ActionContext): SaasAction[
     case 'tenants':
       if (!may(p.tenantWrite)) break;
       actions.push(action('admin-create-tenant', 'Invite a tenant owner', [
-        field('name', 'Restaurant name'),
+        field('name', 'Restaurant name', 128),
         { ...field('ownerEmail', 'Owner email address', 256), type: 'email' },
       ], (values, requestId) => mutate((header) => saas.POST('/api/v1/saas/admin/tenants', {
         params: { header }, body: { name: value(values, 'name'), ownerEmail: value(values, 'ownerEmail'), requestId },
@@ -125,7 +125,7 @@ export function adminActions(page: AdminPage, model: ActionContext): SaasAction[
             mutate((header) => saas.PATCH('/api/v1/saas/admin/tenants/{tenantId}', {
               params: { path: { tenantId }, header }, body: { name: value(values, 'name') },
             }))),
-          action('admin-create-branch', 'Add a branch', [field('name', 'Branch name')], (values) =>
+          action('admin-create-branch', 'Add a branch', [field('name', 'Branch name', 128)], (values) =>
             mutate((header) => saas.POST('/api/v1/saas/admin/tenants/{tenantId}/branches', {
               params: { path: { tenantId }, header }, body: { name: value(values, 'name') },
             })), 'Add branch'),
@@ -245,7 +245,7 @@ export function adminActions(page: AdminPage, model: ActionContext): SaasAction[
           }))));
         }
       }
-      if (may(p.supportAccess)) {
+      if (may(p.supportWrite) && may(p.supportAccess)) {
         actions.push(action('admin-support-grant', 'Request temporary support access', [
           tenantField(tenants),
           choice('permission', 'Permission', choices(['tenant.read', 'onboarding.read', 'subscription.read'])),
@@ -256,6 +256,8 @@ export function adminActions(page: AdminPage, model: ActionContext): SaasAction[
             reason: value(values, 'reason'), expiresAt: iso(values, 'expiresAt'),
           },
         })), 'Grant access'));
+      }
+      if (may(p.supportWrite)) {
         const revocable = grants.filter((grant) => !grant.revokedAt);
         if (revocable.length) {
           actions.push(action('admin-support-revoke', 'Revoke support access', [

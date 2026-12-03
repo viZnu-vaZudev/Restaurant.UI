@@ -37,6 +37,9 @@ export class AdminWorkspace {
   protected readonly tickets = signal<Schemas['SupportTicket'][]>([]);
   protected readonly announcements = signal<Schemas['Announcement'][]>([]);
   protected readonly grants = signal<Schemas['SupportGrant'][]>([]);
+  protected readonly mayOpenSupportGrant = computed(() => this.may(p.supportAccess));
+  private readonly mayListSupportGrants = computed(() =>
+    this.may(p.supportRead) || this.may(p.supportWrite) || this.may(p.supportAccess));
   protected readonly events = signal<Schemas['AuditEvent'][]>([]);
   protected readonly access = signal<Schemas['SupportAccess'] | undefined>(undefined);
   protected readonly actions = computed(() => adminActions(this.page(), {
@@ -115,7 +118,7 @@ export class AdminWorkspace {
           tables.push(table('Announcements', ['Title', 'Message', 'Published'], this.announcements(),
             (item) => [item.title, item.message, item.published ? 'Yes' : 'No']));
         }
-        if (this.may(p.supportAccess)) {
+        if (this.mayListSupportGrants()) {
           tables.push(table('Temporary support grants', ['Tenant', 'Permission', 'Reason', 'Expires', 'Revoked'], this.grants(),
             (item) => [this.tenantName(item.tenantId), item.permission, item.reason, dateTime(item.expiresAt), dateTime(item.revokedAt)]));
         }
@@ -221,7 +224,7 @@ export class AdminWorkspace {
           await Promise.all([
             ...(this.may(p.supportRead) ? [commit(saas.GET('/api/v1/saas/admin/tickets', { signal }), this.tickets.set)] : []),
             ...(this.may(p.announcementRead) ? [commit(saas.GET('/api/v1/saas/admin/announcements', { signal }), this.announcements.set)] : []),
-            ...(this.may(p.supportAccess) ? [commit(saas.GET('/api/v1/saas/admin/support-grants', { signal }), this.grants.set)] : []),
+            ...(this.mayListSupportGrants() ? [commit(saas.GET('/api/v1/saas/admin/support-grants', { signal }), this.grants.set)] : []),
           ]);
           break;
         case 'audit':

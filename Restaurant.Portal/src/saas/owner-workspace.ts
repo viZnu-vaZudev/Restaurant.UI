@@ -13,12 +13,16 @@ type Branch = components['schemas']['Branch'];
 type Plan = components['schemas']['Plan'];
 type Subscription = components['schemas']['Subscription'];
 type Payment = components['schemas']['Payment'];
+type Reminder = components['schemas']['Reminder'];
+type Announcement = components['schemas']['Announcement'];
+type SupportTicket = components['schemas']['SupportTicket'];
 
 const pages = [
   { key: 'onboarding', label: 'Onboarding' },
   { key: 'branches', label: 'Branches' },
   { key: 'subscription', label: 'Plans and subscription' },
   { key: 'payments', label: 'Payments' },
+  { key: 'support', label: 'Support' },
 ] as const;
 
 type Page = typeof pages[number]['key'];
@@ -50,6 +54,9 @@ export class OwnerWorkspace {
   protected readonly plans = signal<Plan[]>([]);
   protected readonly subscriptions = signal<Subscription[]>([]);
   protected readonly payments = signal<Payment[]>([]);
+  protected readonly reminders = signal<Reminder[]>([]);
+  protected readonly announcements = signal<Announcement[]>([]);
+  protected readonly tickets = signal<SupportTicket[]>([]);
   protected readonly pending = signal(false);
   protected readonly mayStartDining = signal<boolean | undefined>(undefined);
   protected readonly error = signal('');
@@ -62,7 +69,7 @@ export class OwnerWorkspace {
       submitLabel: 'Request verification',
       successMessage: 'If this address is eligible, check your email for a verification code.',
       fields: [
-        { key: 'name', label: 'Restaurant name', required: true, maxLength: 160 },
+        { key: 'name', label: 'Restaurant name', required: true, maxLength: 128 },
         { key: 'email', label: 'Email address', type: 'email', required: true, maxLength: 256 },
       ],
       execute: (values, requestId) => write((header) => saas.POST('/api/v1/saas/signup', {
@@ -135,6 +142,10 @@ export class OwnerWorkspace {
             subscription.status, String(subscription.branchCount), rupees(subscription.priceMinor),
             dateTime(subscription.startsAt), dateTime(subscription.endsAt),
           ]),
+        }, {
+          title: 'Renewal reminders',
+          columns: ['Subscription', 'Due date'],
+          rows: this.reminders().map((reminder) => [reminder.subscriptionId, dateTime(reminder.dueAt)]),
         }];
       case 'payments':
         return [{
@@ -144,6 +155,16 @@ export class OwnerWorkspace {
             payment.reference, rupees(payment.amountMinor), payment.status, dateTime(payment.recordedAt),
           ]),
         }];
+      case 'support':
+        return [{
+          title: 'Platform announcements',
+          columns: ['Title', 'Message'],
+          rows: this.announcements().map((announcement) => [announcement.title, announcement.message]),
+        }, {
+          title: 'Support tickets',
+          columns: ['Title', 'Status', 'Description', 'Updated'],
+          rows: this.tickets().map((ticket) => [ticket.title, ticket.status, ticket.description, dateTime(ticket.updatedAt)]),
+        }];
     }
   });
 
@@ -151,7 +172,7 @@ export class OwnerWorkspace {
     const tenantId = this.tenantId();
     const createTenant: SaasAction = {
       id: 'owner-create-tenant', title: 'Create a draft tenant', submitLabel: 'Create tenant',
-      fields: [{ key: 'name', label: 'Restaurant name', required: true, maxLength: 160 }],
+      fields: [{ key: 'name', label: 'Restaurant name', required: true, maxLength: 128 }],
       execute: (values, requestId) => this.mutate((header) => saas.POST('/api/v1/saas/owner/tenants', {
         params: { header }, body: { name: value(values, 'name'), requestId },
       })),
@@ -174,7 +195,7 @@ export class OwnerWorkspace {
       case 'branches':
         return [{
           id: 'owner-create-branch', title: 'Add a branch', submitLabel: 'Add branch',
-          fields: [{ key: 'name', label: 'Branch name', required: true, maxLength: 160 }],
+          fields: [{ key: 'name', label: 'Branch name', required: true, maxLength: 128 }],
           execute: (values) => this.mutate((header) => saas.POST('/api/v1/saas/owner/tenants/{tenantId}/branches', {
             params: { path: { tenantId }, header }, body: { name: value(values, 'name') },
           })),
@@ -205,6 +226,18 @@ export class OwnerWorkspace {
             body: { subscriptionId: value(values, 'subscriptionId'), reference: value(values, 'reference'), requestId },
           })),
         }] : [];
+      case 'support':
+        return [{
+          id: 'owner-ticket', title: 'Open a support ticket', submitLabel: 'Open ticket',
+          fields: [
+            { key: 'title', label: 'Title', required: true, maxLength: 160 },
+            { key: 'description', label: 'Description', required: true, maxLength: 2000 },
+          ],
+          execute: (values) => this.mutate((header) => saas.POST('/api/v1/saas/owner/tenants/{tenantId}/tickets', {
+            params: { path: { tenantId }, header },
+            body: { tenantId, title: value(values, 'title'), description: value(values, 'description') },
+          })),
+        }];
     }
   });
 
@@ -228,6 +261,9 @@ export class OwnerWorkspace {
     this.plans.set([]);
     this.subscriptions.set([]);
     this.payments.set([]);
+    this.reminders.set([]);
+    this.announcements.set([]);
+    this.tickets.set([]);
     this.mayStartDining.set(undefined);
     void this.load();
   }
@@ -258,15 +294,17 @@ export class OwnerWorkspace {
         const result = await read(saas.GET('/api/v1/saas/owner/tenants/{tenantId}/branches', { signal, params }));
         if (!signal.aborted) this.branches.set(result.items);
       } else if (page === 'subscription') {
-        const [plans, subscriptions, eligibility] = await Promise.all([
+        const [plans, subscriptions, eligibility, reminders] = await Promise.all([
           read(saas.GET('/api/v1/saas/owner/tenants/{tenantId}/plans', { signal, params })),
           read(saas.GET('/api/v1/saas/owner/tenants/{tenantId}/subscriptions', { signal, params })),
           read(saas.GET('/api/v1/saas/owner/tenants/{tenantId}/eligibility', { signal, params })),
+          read(saas.GET('/api/v1/saas/owner/tenants/{tenantId}/reminders', { signal, params })),
         ]);
         if (!signal.aborted) {
           this.mayStartDining.set(eligibility.mayStartDining);
           this.plans.set(plans.items);
           this.subscriptions.set(subscriptions.items);
+          this.reminders.set(reminders.items);
         }
       } else if (page === 'payments') {
         const [payments, subscriptions] = await Promise.all([
@@ -276,6 +314,15 @@ export class OwnerWorkspace {
         if (!signal.aborted) {
           this.payments.set(payments.items);
           this.subscriptions.set(subscriptions.items);
+        }
+      } else if (page === 'support') {
+        const [announcements, tickets] = await Promise.all([
+          read(saas.GET('/api/v1/saas/owner/tenants/{tenantId}/announcements', { signal, params })),
+          read(saas.GET('/api/v1/saas/owner/tenants/{tenantId}/tickets', { signal, params })),
+        ]);
+        if (!signal.aborted) {
+          this.announcements.set(announcements.items);
+          this.tickets.set(tickets.items);
         }
       }
     } catch (error) {
