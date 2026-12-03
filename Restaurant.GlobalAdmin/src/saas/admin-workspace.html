@@ -48,9 +48,9 @@
       @for (item of tables(); track item.title) {
         <restaurant-saas-table class="surface" [table]="item" />
       }
-    }
-    @for (action of actions(); track action.id) {
-      <restaurant-saas-action class="surface" [action]="action" />
+      @for (action of actions(); track action.id) {
+        <restaurant-saas-action class="surface" [action]="action" />
+      }
     }
     @if (page() === 'support' && mayOpenSupportGrant() && grants().length) {
       <section class="surface">
