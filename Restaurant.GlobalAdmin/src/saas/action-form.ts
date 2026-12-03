@@ -59,7 +59,9 @@ export class SaasActionForm {
 
     this.pending.set(true);
     try {
-      const values = form.getRawValue();
+      const values = Object.fromEntries(
+        Object.entries(form.getRawValue()).map(([key, entry]) => [key, String(entry ?? '')]),
+      );
       const fingerprint = Array.from(new Uint8Array(await crypto.subtle.digest(
         'SHA-256', new TextEncoder().encode(JSON.stringify(values)),
       ))).join('.');

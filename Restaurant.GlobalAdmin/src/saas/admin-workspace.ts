@@ -58,7 +58,7 @@ export class AdminWorkspace {
         if (this.may(p.tenantRead)) {
           tables.push(
             table('Tenants', ['Name', 'Status', 'Tenant ID', 'Owner ID'], this.tenants(),
-              (item) => [item.name, item.status, item.id, item.ownerId]),
+              (item) => [item.name, item.status, item.id, item.ownerId ?? 'Unassigned']),
           );
           if (this.tenantId()) {
             tables.push(table('Tenant branches', ['Name', 'Branch ID'], this.branches(), (item) => [item.name, item.id]));
@@ -82,12 +82,14 @@ export class AdminWorkspace {
             tables.push(
               table('Subscriptions', ['ID', 'Status', 'Branches', 'Price', 'Starts', 'Ends'], this.subscriptions(),
                 (item) => [item.id, item.status, item.branchCount, rupees(item.priceMinor), dateTime(item.startsAt), dateTime(item.endsAt)]),
-              table('Payments', ['Reference', 'Amount', 'Status', 'Recorded'], this.payments(),
-                (item) => [item.reference, rupees(item.amountMinor), item.status, dateTime(item.recordedAt)]),
             );
           }
           tables.push(table('Renewal reminders', ['Tenant', 'Subscription', 'Due date'], this.reminders(),
             (item) => [this.tenantName(item.tenantId), item.subscriptionId, dateTime(item.dueAt)]));
+        }
+        if (this.tenantId() && (this.may(p.subscriptionRead) || this.may(p.paymentVerify))) {
+          tables.push(table('Payments', ['Reference', 'Amount', 'Status', 'Recorded'], this.payments(),
+            (item) => [item.reference, rupees(item.amountMinor), item.status, dateTime(item.recordedAt)]));
         }
         break;
       case 'platform': {
@@ -203,15 +205,16 @@ export class AdminWorkspace {
           }
           break;
         case 'subscriptions':
-          if (this.may(p.subscriptionRead)) {
-            await Promise.all([
+          await Promise.all([
+            ...(this.may(p.subscriptionRead) ? [
               commit(saas.GET('/api/v1/saas/admin/reminders', { signal }), this.reminders.set),
-              ...(tenantId ? [
-                commit(saas.GET('/api/v1/saas/admin/tenants/{tenantId}/subscriptions', { signal, params }), this.subscriptions.set),
-                commit(saas.GET('/api/v1/saas/admin/tenants/{tenantId}/payments', { signal, params }), this.payments.set),
-              ] : []),
-            ]);
-          }
+              ...(tenantId ? [commit(saas.GET('/api/v1/saas/admin/tenants/{tenantId}/subscriptions',
+                { signal, params }), this.subscriptions.set)] : []),
+            ] : []),
+            ...(tenantId && (this.may(p.subscriptionRead) || this.may(p.paymentVerify)) ? [
+              commit(saas.GET('/api/v1/saas/admin/tenants/{tenantId}/payments', { signal, params }), this.payments.set),
+            ] : []),
+          ]);
           break;
         case 'platform':
           await Promise.all([

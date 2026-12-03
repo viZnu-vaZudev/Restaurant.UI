@@ -602,7 +602,7 @@ export interface components {
             id: string;
             name: string;
             status: string;
-            ownerId: string;
+            ownerId: string | null;
             steps: components["schemas"]["OnboardingStep"][];
         };
         OnboardingStep: {
