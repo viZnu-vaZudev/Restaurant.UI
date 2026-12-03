@@ -3,10 +3,12 @@ import {
 } from '@angular/core';
 import { IdentitySession, type SessionState } from '../../shared/identity-session';
 import { IDENTITY_API } from './identity-api';
+import { OwnerWorkspace } from './saas/owner-workspace';
 
 @Component({
   selector: 'restaurant-root',
-  templateUrl: '../../shared/identity-shell.html',
+  imports: [OwnerWorkspace],
+  templateUrl: './portal-home.html',
 })
 export class IdentityHome {
   protected readonly heading = 'Menu Management';

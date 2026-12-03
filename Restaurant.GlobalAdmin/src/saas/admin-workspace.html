@@ -1,0 +1,82 @@
+<section class="saas-space" aria-label="SaaS administration">
+  <h2>SaaS administration</h2>
+  @if (pages().length) {
+    <nav class="saas-menu" aria-label="SaaS administration sections">
+      @for (item of pages(); track item.key) {
+        <button type="button" [attr.aria-pressed]="page() === item.key" (click)="show(item.key)">{{ item.label }}</button>
+      }
+    </nav>
+    @if (page() === 'tenants' || page() === 'subscriptions') {
+      @if (tenants().length) {
+        <div class="saas-select">
+          <label for="admin-tenant">Selected tenant</label>
+          <select id="admin-tenant" #tenantChoice [value]="tenantId()" (change)="selectTenant(tenantChoice.value)">
+            @for (tenant of tenants(); track tenant.id) {
+              <option [value]="tenant.id">{{ tenant.name }}</option>
+            }
+          </select>
+        </div>
+      } @else {
+        <div class="saas-select">
+          <label for="admin-tenant-id">Tenant ID</label>
+          <input id="admin-tenant-id" #tenantInput maxlength="36" [value]="tenantId()">
+          <button type="button" (click)="selectTenant(tenantInput.value.trim())">Select tenant</button>
+        </div>
+      }
+    }
+    @if (page() === 'plans' && plans().length) {
+      <div class="saas-select">
+        <label for="admin-plan">Plan to edit</label>
+        <select id="admin-plan" #planChoice [value]="planId()" (change)="planId.set(planChoice.value)">
+          <option value="">Select a plan</option>
+          @for (plan of plans(); track plan.id) {
+            <option [value]="plan.id">{{ plan.name }} ({{ plan.billingCycle }})</option>
+          }
+        </select>
+      </div>
+    }
+  } @else if (initialized()) {
+    <p>Your account has no SaaS administration permissions.</p>
+  }
+  @if (pending()) { <p role="status">Refreshing platform records…</p> }
+  @if (error(); as message) {
+    <p role="alert" class="saas-error">{{ message }}</p>
+    <button type="button" (click)="load()">Try again</button>
+  }
+  <div class="saas-layout" [attr.aria-busy]="pending()">
+    @if (!pending() && !error()) {
+      @for (item of tables(); track item.title) {
+        <restaurant-saas-table class="surface" [table]="item" />
+      }
+    }
+    @for (action of actions(); track action.id) {
+      <restaurant-saas-action class="surface" [action]="action" />
+    }
+    @if (page() === 'support' && grants().length) {
+      <section class="surface">
+        <h3>Open a support grant</h3>
+        <div class="saas-select">
+          <label for="admin-grant">Support grant</label>
+          <select id="admin-grant" #grantChoice>
+            <option value="">Select a grant</option>
+            @for (grant of grants(); track grant.id) {
+              <option [value]="grant.id">{{ grant.permission }} · {{ grant.tenantId }}</option>
+            }
+          </select>
+        </div>
+        <button type="button" (click)="inspectGrant(grantChoice.value)">Open permitted records</button>
+        @if (access(); as result) {
+          <p>Permission {{ result.permission }} granted for tenant {{ result.tenantId }}.</p>
+          @if (result.tenant; as tenant) {
+            <p>{{ tenant.name }} · {{ tenant.status }}</p>
+          }
+          @if (result.subscriptions; as subscriptions) {
+            @for (subscription of subscriptions; track subscription.id) {
+              <p>{{ subscription.status }} · {{ subscription.id }}</p>
+            }
+          }
+        }
+      </section>
+    }
+  </div>
+</section>

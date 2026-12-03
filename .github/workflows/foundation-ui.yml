@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/module-01-foundation
+      - feature/module-02-saas-management
   pull_request:
     branches: [main]
 
@@ -36,6 +37,9 @@ jobs:
       - run: npm audit --audit-level=high
         working-directory: ${{ matrix.app }}
       - run: npm run check:api
+        working-directory: ${{ matrix.app }}
+      - run: npm run check:saas-api
+        if: matrix.app != 'Restaurant.Customer'
         working-directory: ${{ matrix.app }}
       - run: npm run build
         working-directory: ${{ matrix.app }}

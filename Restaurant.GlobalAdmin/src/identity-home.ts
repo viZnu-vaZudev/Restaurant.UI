@@ -3,10 +3,12 @@ import {
 } from '@angular/core';
 import { IdentitySession, type SessionState } from '../../shared/identity-session';
 import { IDENTITY_API } from './identity-api';
+import { AdminWorkspace } from './saas/admin-workspace';
 
 @Component({
   selector: 'restaurant-root',
-  templateUrl: '../../shared/identity-shell.html',
+  imports: [AdminWorkspace],
+  templateUrl: './admin-home.html',
 })
 export class IdentityHome {
   protected readonly heading = 'Global administration';

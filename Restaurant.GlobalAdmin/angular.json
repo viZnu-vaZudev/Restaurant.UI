@@ -15,7 +15,8 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "styles": [
-              "../shared/foundation.css"
+              "../shared/foundation.css",
+              "../shared/saas/saas.css"
             ],
             "baseHref": "/global-admin/"
           },

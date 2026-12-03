@@ -1,0 +1,36 @@
+<main>
+  <h1>{{ heading }}</h1>
+  <section class="surface" aria-label="Session">
+    @let current = state();
+    @switch (current.kind) {
+      @case ('loading') {
+        <p role="status">Checking your session…</p>
+      }
+      @case ('anonymous') {
+        <p>Sign in with your {{ accountType }} account to continue.</p>
+        <a #signInLink class="action" [href]="loginUrl">Sign in</a>
+      }
+      @case ('denied') {
+        <p role="alert">Your account does not have access to this application.</p>
+      }
+      @case ('error') {
+        <p role="alert">We couldn't check your session.</p>
+        <button type="button" (click)="session.load()">Try again</button>
+      }
+      @case ('signedIn') {
+        <p role="status">{{ current.displayName ? 'Signed in as ' + current.displayName : 'Signed in' }}</p>
+      }
+    }
+    @if (current.kind === 'signedIn' || current.kind === 'denied') {
+      @if (current.signOutFailed) {
+        <p role="alert">We couldn't confirm sign-out. Try again.</p>
+      }
+      <button #signOutButton type="button" [attr.aria-disabled]="current.signingOut || null" (click)="signOut(signOutButton)">
+        {{ current.signingOut ? 'Signing out…' : 'Sign out' }}
+      </button>
+    }
+  </section>
+  @if (current.kind === 'signedIn') {
+    <restaurant-admin-workspace />
+  }
+</main>
