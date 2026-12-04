@@ -1,0 +1,39 @@
+<h3>{{ action().title }}</h3>
+<form [formGroup]="form()" (ngSubmit)="submit()" novalidate>
+  <div class="saas-fields">
+    @for (field of action().fields; track field.key) {
+      @let fieldId = action().id + '-' + field.key;
+      @let showError = form().controls[field.key]?.invalid && form().controls[field.key]?.touched;
+      <div class="saas-field">
+        <label [attr.for]="fieldId">{{ field.label }} {{ field.required ? '(required)' : '' }}</label>
+        @if (field.type === 'select') {
+          <select [id]="fieldId" [formControlName]="field.key"
+            [attr.aria-invalid]="showError || null"
+            [attr.aria-describedby]="field.help || showError ? fieldId + '-description' : null"
+            [attr.required]="field.required || null">
+            <option value="">Select an option</option>
+            @for (option of field.options ?? []; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        } @else {
+          <input [id]="fieldId" [type]="field.type ?? 'text'" [formControlName]="field.key"
+            [attr.aria-invalid]="showError || null"
+            [attr.aria-describedby]="field.help || showError ? fieldId + '-description' : null"
+            [attr.required]="field.required || null" [attr.min]="field.min" [attr.max]="field.max"
+            [attr.maxlength]="field.maxLength" [attr.minlength]="field.minLength"
+            [attr.step]="field.step" [attr.autocomplete]="field.type === 'password' ? 'new-password' : field.type === 'email' ? 'email' : null">
+        }
+        @if (field.help || showError) {
+          <div class="saas-field-message" [id]="fieldId + '-description'">
+            @if (field.help) { <p>{{ field.help }}</p> }
+            @if (showError) { <p class="saas-error">{{ fieldError(field) }}</p> }
+          </div>
+        }
+      </div>
+    }
+  </div>
+  <button type="submit" [attr.aria-disabled]="pending() || null">{{ pending() ? 'Saving…' : action().submitLabel }}</button>
+  @if (notice(); as message) { <p role="status">{{ message }}</p> }
+  @if (error(); as message) { <p class="saas-error" role="alert">{{ message }}</p> }
+</form>
