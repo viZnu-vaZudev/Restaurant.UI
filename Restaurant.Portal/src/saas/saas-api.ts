@@ -13,10 +13,14 @@ export async function read<T>(request: Promise<{ data?: T; response: Response }>
   return data;
 }
 
+export async function csrfHeader(): Promise<{ 'X-CSRF-TOKEN': string }> {
+  const csrf = await read(foundation.GET('/api/v1/session/csrf'));
+  return { 'X-CSRF-TOKEN': csrf.requestToken };
+}
+
 export async function write(
   request: (header: { 'X-CSRF-TOKEN': string }) => Promise<{ response: Response }>,
 ): Promise<void> {
-  const csrf = await read(foundation.GET('/api/v1/session/csrf'));
-  const { response } = await request({ 'X-CSRF-TOKEN': csrf.requestToken });
+  const { response } = await request(await csrfHeader());
   if (!response.ok) throw new SaasRequestError(response.status);
 }

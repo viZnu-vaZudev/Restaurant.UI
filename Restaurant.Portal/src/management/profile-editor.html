@@ -1,0 +1,92 @@
+<div class="saas-layout">
+  <section class="surface" aria-labelledby="profile-title">
+    <h3 id="profile-title">{{ inherited() ? 'Branch profile' : 'Restaurant profile' }}</h3>
+    <form ngNativeValidate (ngSubmit)="save()" [attr.aria-busy]="pending()">
+      @let current = draft();
+      <fieldset [disabled]="pending() || !editable()">
+        <legend>Profile details</legend>
+        <div class="saas-fields">
+          <div class="saas-field">
+            <label for="profile-name">Name</label>
+            <input id="profile-name" #nameInput required maxlength="128" [value]="current.name" (input)="updateDetails('name', nameInput.value)">
+          </div>
+          <div class="saas-field">
+            <label for="profile-address">Address</label>
+            <textarea id="profile-address" #addressInput maxlength="500" [value]="current.address ?? ''" (input)="updateDetails('address', addressInput.value)"></textarea>
+          </div>
+          <div class="saas-field">
+            <label for="profile-phone">Phone</label>
+            <input id="profile-phone" #phoneInput type="tel" maxlength="50" [value]="current.phone ?? ''" (input)="updateDetails('phone', phoneInput.value)">
+          </div>
+          <div class="saas-field">
+            <label for="profile-email">Email</label>
+            <input id="profile-email" #emailInput type="email" maxlength="254" [value]="current.email ?? ''" (input)="updateDetails('email', emailInput.value)">
+          </div>
+        </div>
+      </fieldset>
+      <fieldset [disabled]="pending() || !editable()" [attr.aria-describedby]="inherited() ? 'branding-inheritance' : null">
+        <legend>Branding and language</legend>
+        @if (inherited()) {
+          <p id="branding-inheritance">Leave a setting blank to use the restaurant default.</p>
+        }
+        <div class="saas-fields">
+          @for (field of brandingFields; track field.key) {
+            <div class="saas-field">
+              <label [for]="'branding-' + field.key">{{ field.label }}</label>
+              @if (field.type === 'textarea') {
+                <textarea [id]="'branding-' + field.key" #valueInput [maxLength]="field.maxLength"
+                  [value]="current.branding[field.key] ?? ''" (input)="updateBranding(field.key, valueInput.value)"></textarea>
+              } @else {
+                <input [id]="'branding-' + field.key" #valueInput [type]="field.type" [maxLength]="field.maxLength"
+                  [attr.pattern]="'pattern' in field ? field.pattern : null" [placeholder]="'pattern' in field ? '#AABBCC' : ''"
+                  [value]="current.branding[field.key] ?? ''" (input)="updateBranding(field.key, valueInput.value)">
+              }
+            </div>
+          }
+          <div class="saas-field">
+            <label for="branding-language">Presentation language</label>
+            <select id="branding-language" #language [value]="current.branding.language ?? ''" (change)="updateLanguage(language.value)">
+              <option value="">{{ inherited() ? 'Use restaurant default' : 'Use default language' }}</option>
+              <option value="en" lang="en">English</option>
+              <option value="ml" lang="ml">മലയാളം</option>
+              <option value="hi" lang="hi">हिन्दी</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+      @if (editable()) {
+        <div class="saas-menu">
+          <button type="submit" [attr.aria-disabled]="pending() || null">{{ pending() ? 'Saving…' : 'Save profile' }}</button>
+          <button type="button" [disabled]="pending()" (click)="refresh()()">Reload saved profile</button>
+        </div>
+      }
+      @if (error(); as message) { <p role="alert" class="saas-error">{{ message }}</p> }
+      @if (notice(); as message) { <p role="status">{{ message }}</p> }
+    </form>
+  </section>
+  <section class="surface" aria-labelledby="preview-title">
+    <h3 id="preview-title">Branding preview</h3>
+    <p>Presentation language: {{ languageName() }}</p>
+    @let brand = preview();
+    <div class="branding-preview" [attr.lang]="brand.language ?? 'en'"
+      [style.border-block-start-color]="color(brand.primaryColor, '#793a23')" [style.border-block-end-color]="color(brand.secondaryColor, '#d6c9c0')">
+      @if (webUrl(brand.bannerUrl); as banner) { <img class="cover" [src]="banner" alt="" referrerpolicy="no-referrer"> }
+      <div class="branding-preview-content">
+        @if (webUrl(brand.logoUrl); as logo) { <img class="logo" [src]="logo" alt="" referrerpolicy="no-referrer"> }
+        <h4>{{ draft().name }}</h4>
+        @if (brand.welcomeMessage) { <p>{{ brand.welcomeMessage }}</p> }
+        @if (brand.contactEmail || brand.contactPhone) {
+          <p>{{ brand.contactEmail }}{{ brand.contactEmail && brand.contactPhone ? ' · ' : '' }}{{ brand.contactPhone }}</p>
+        }
+        @if (brand.websiteUrl || brand.facebookUrl || brand.instagramUrl) {
+          <ul>
+            @if (brand.websiteUrl) { <li>Website · {{ brand.websiteUrl }}</li> }
+            @if (brand.facebookUrl) { <li>Facebook · {{ brand.facebookUrl }}</li> }
+            @if (brand.instagramUrl) { <li>Instagram · {{ brand.instagramUrl }}</li> }
+          </ul>
+        }
+        @if (brand.thanksMessage) { <p>{{ brand.thanksMessage }}</p> }
+      </div>
+    </div>
+  </section>
+</div>

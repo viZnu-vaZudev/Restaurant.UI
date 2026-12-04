@@ -1,0 +1,140 @@
+@if (loading()) {
+  <p role="status">Loading staff and roles…</p>
+} @else if (loadError(); as message) {
+  <p role="alert" class="saas-error">{{ message }}</p>
+  <button type="button" (click)="load()">Try again</button>
+} @else {
+  <div class="saas-layout">
+    <section class="surface" aria-labelledby="roles-title">
+      <h3 id="roles-title">Roles</h3>
+      <form #newRole (submit)="saveRole($event, newRole)">
+        <fieldset [disabled]="!!pending()">
+          <legend>Create a role</legend>
+          <ng-container *ngTemplateOutlet="roleFields; context: { $implicit: 'new-role', role: undefined }" />
+          <button type="submit">Create role</button>
+        </fieldset>
+        <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'new-role' }" />
+      </form>
+      @for (role of roles(); track role.id) {
+        <form #roleForm (submit)="saveRole($event, roleForm, role)">
+          <fieldset [disabled]="!!pending()">
+            <legend>{{ role.name }}</legend>
+            <ng-container *ngTemplateOutlet="roleFields; context: { $implicit: role.id, role: role }" />
+            <button type="submit">Save role</button>
+          </fieldset>
+          <ng-container *ngTemplateOutlet="feedback; context: { $implicit: role.id }" />
+        </form>
+      }
+    </section>
+
+    <section class="surface" aria-labelledby="invite-title">
+      <h3 id="invite-title">Invite staff</h3>
+      @if (roles().length) {
+        <form #inviteForm (submit)="invite($event, inviteForm)">
+          <fieldset [disabled]="!!pending()">
+            <legend>New invitation</legend>
+            <div class="saas-field">
+              <label for="staff-invite-email">Email address</label>
+              <input id="staff-invite-email" type="email" name="email" required maxlength="254">
+            </div>
+            <ng-container *ngTemplateOutlet="assignmentFields; context: { $implicit: 'invite', roleId: '', branchIds: [] }" />
+            <button type="submit">Send invitation</button>
+          </fieldset>
+          <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'invite' }" />
+        </form>
+      } @else {
+        <p>Create a role before inviting staff.</p>
+      }
+
+      <h4>Pending invitations</h4>
+      <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'invitations' }" />
+      @for (invitation of invitations(); track invitation.id) {
+        <section class="record">
+          <h5>{{ invitation.email }}</h5>
+          <p>{{ roleName(invitation.roleId) }} · {{ branchNames(invitation.branchIds) }} · Expires {{ formatDate(invitation.expiresAt) }}</p>
+          <details>
+            <summary>Revoke invitation</summary>
+            <button type="button" [disabled]="!!pending()" (click)="revoke(invitation)">Confirm revocation</button>
+          </details>
+          <ng-container *ngTemplateOutlet="feedback; context: { $implicit: invitation.id }" />
+        </section>
+      } @empty {
+        <p>No pending invitations.</p>
+      }
+    </section>
+
+    <section class="surface" aria-labelledby="staff-title">
+      <h3 id="staff-title">Staff assignments</h3>
+      <ng-container *ngTemplateOutlet="feedback; context: { $implicit: 'staff' }" />
+      @for (member of members(); track member.userId) {
+        <form #staffForm (submit)="saveMember($event, staffForm, member)">
+          <fieldset [disabled]="!!pending()">
+            <legend>{{ member.email }}</legend>
+            <ng-container *ngTemplateOutlet="assignmentFields; context: { $implicit: member.userId, roleId: member.roleId, branchIds: member.branchIds }" />
+            <button type="submit">Save assignment</button>
+            <details>
+              <summary>Remove staff access</summary>
+              <button type="button" (click)="removeMember(member)">Confirm removal</button>
+            </details>
+          </fieldset>
+          <ng-container *ngTemplateOutlet="feedback; context: { $implicit: member.userId }" />
+        </form>
+      } @empty {
+        <p>No staff assignments.</p>
+      }
+    </section>
+  </div>
+}
+
+<ng-template #roleFields let-id let-role="role">
+  <div class="saas-field">
+    <label [for]="'staff-role-name-' + id">Role name</label>
+    <input [id]="'staff-role-name-' + id" name="name" [value]="role?.name ?? ''" required maxlength="128">
+  </div>
+  <fieldset class="choices">
+    <legend>Permissions</legend>
+    @for (permission of permissions; track permission.id) {
+      <label>
+        <input type="checkbox" name="permissions" [value]="permission.id" [checked]="role?.permissions?.includes(permission.id) ?? false">
+        {{ permission.label }}
+      </label>
+    }
+  </fieldset>
+</ng-template>
+
+<ng-template #assignmentFields let-id let-roleId="roleId" let-branchIds="branchIds">
+  <div class="saas-field">
+    <label [for]="'staff-role-' + id">Role</label>
+    <select [id]="'staff-role-' + id" name="roleId" required>
+      <option value="" [selected]="!roleId">Choose a role</option>
+      @for (role of roles(); track role.id) {
+        <option [value]="role.id" [selected]="role.id === roleId">{{ role.name }}</option>
+      }
+    </select>
+  </div>
+  <fieldset class="choices">
+    <legend>Assigned branches</legend>
+    @for (branch of branches(); track branch.id) {
+      <label>
+        <input type="checkbox" name="branchIds" [value]="branch.id" [checked]="branchIds.includes(branch.id)">
+        {{ branch.name }}
+      </label>
+    } @empty {
+      <p>No branches are available.</p>
+    }
+  </fieldset>
+</ng-template>
+
+<ng-template #feedback let-id>
+  @if (pending() === id) { <p role="status">Saving…</p> }
+  @if (result(); as feedback) {
+    @if (feedback.form === id) {
+      @if (feedback.error) {
+        <p role="alert" class="saas-error">{{ feedback.message }}</p>
+        <button type="button" (click)="load()">Reload staff and roles</button>
+      } @else {
+        <p role="status">{{ feedback.message }}</p>
+      }
+    }
+  }
+</ng-template>

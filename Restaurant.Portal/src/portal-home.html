@@ -32,9 +32,16 @@
   </section>
   @if (current.kind === 'anonymous') {
     <restaurant-owner-workspace [anonymous]="true" />
+    <restaurant-staff-invitation [anonymous]="true" />
   } @else if (current.kind === 'signedIn') {
-    <restaurant-owner-workspace />
+    <restaurant-management-workspace (staffOnly)="staffOnly.set($event)"
+      (recordsChanged)="ownerRecordsRevision.update(incrementRevision)" />
+    @if (!staffOnly()) {
+      <restaurant-owner-workspace [recordsRevision]="ownerRecordsRevision()" />
+    }
+    <restaurant-staff-invitation [anonymous]="false" (accepted)="session.load()" />
   } @else if (current.kind === 'denied') {
     <restaurant-owner-workspace [invitationOnly]="true" (accessChanged)="session.load()" />
+    <restaurant-staff-invitation [anonymous]="false" (accepted)="session.load()" />
   }
 </main>
