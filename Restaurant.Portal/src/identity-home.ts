@@ -3,11 +3,13 @@ import {
 } from '@angular/core';
 import { IdentitySession, type SessionState } from '../../shared/identity-session';
 import { IDENTITY_API } from './identity-api';
+import { ManagementWorkspace } from './management/management-workspace';
+import { StaffInvitation } from './management/staff-invitation';
 import { OwnerWorkspace } from './saas/owner-workspace';
 
 @Component({
   selector: 'restaurant-root',
-  imports: [OwnerWorkspace],
+  imports: [OwnerWorkspace, ManagementWorkspace, StaffInvitation],
   templateUrl: './portal-home.html',
 })
 export class IdentityHome {
@@ -16,6 +18,9 @@ export class IdentityHome {
   protected readonly loginUrl = '/api/v1/session/login?app=portal';
   private readonly injector = inject(Injector);
   private readonly signInLink = viewChild<ElementRef<HTMLAnchorElement>>('signInLink');
+  protected readonly staffOnly = signal(false);
+  protected readonly ownerRecordsRevision = signal(0);
+  protected readonly incrementRevision = (revision: number) => revision + 1;
   protected readonly state = signal<SessionState>({ kind: 'loading' });
   protected readonly session = new IdentitySession('portal', inject(IDENTITY_API), this.state.set);
 

@@ -44,6 +44,7 @@ const steps = [
 export class OwnerWorkspace {
   readonly anonymous = input(false);
   readonly invitationOnly = input(false);
+  readonly recordsRevision = input(0);
   readonly accessChanged = output<void>();
   protected readonly pages = pages;
   protected readonly page = signal<Page>('onboarding');
@@ -243,6 +244,7 @@ export class OwnerWorkspace {
 
   constructor() {
     effect(() => {
+      this.recordsRevision();
       if (!this.anonymous() && !this.invitationOnly()) void this.load();
       else this.activeRequest?.abort();
     });
