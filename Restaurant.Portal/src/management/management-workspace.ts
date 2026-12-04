@@ -58,10 +58,12 @@ export class ManagementWorkspace {
     const tenant = this.tenant();
     this.branchId.set('');
     this.branches.set([]);
-    this.show(tenant?.isOwner ? 'restaurant' : 'branches');
+    this.page.set(tenant?.isOwner ? 'restaurant' : 'branches');
+    void this.loadPage();
   }
 
   protected show(page: Page): void {
+    if (page === this.page()) return;
     this.page.set(page);
     void this.loadPage();
   }
@@ -94,6 +96,7 @@ export class ManagementWorkspace {
   }
 
   protected async selectBranch(branchId: string): Promise<void> {
+    if (branchId === this.branchId()) return;
     this.branchId.set(branchId);
     const controller = this.beginLoad();
     this.branchProfile.set(undefined);
