@@ -1,0 +1,116 @@
+<form (submit)="submit($event)" [attr.aria-label]="kind() === 'category' ? 'Category editor' : 'Item editor'">
+  @let editingCategory = kind() === 'category';
+  @let record = editingCategory ? category() : item();
+  @let details = item()?.details;
+  <div class="saas-fields">
+    <div class="saas-field">
+      <label for="menu-name">{{ editingCategory ? 'Category name' : 'Item name' }}</label>
+      <input id="menu-name" name="name" required maxlength="128" [value]="record?.name ?? ''">
+    </div>
+    <div class="saas-field">
+      <label for="menu-category-choice">{{ editingCategory ? 'Parent category' : 'Category' }}</label>
+      <select id="menu-category-choice" name="category" [required]="!editingCategory">
+        <option value="" [selected]="editingCategory ? !category()?.parentId : !item()?.categoryId">
+          {{ editingCategory ? 'None (top-level category)' : 'Choose a category' }}
+        </option>
+        @for (choice of categoryChoices(); track choice.id) {
+          <option [value]="choice.id" [selected]="choice.id === (editingCategory ? category()?.parentId : item()?.categoryId)">{{ categoryLabel(choice) }}</option>
+        }
+      </select>
+    </div>
+    <div class="saas-field">
+      <label for="menu-sort">Sort order</label>
+      <input id="menu-sort" name="sortOrder" type="number" min="0" max="1000000" step="1" required
+        [value]="record?.sortOrder ?? 0" aria-describedby="menu-sort-hint">
+      <p id="menu-sort-hint" class="menu-hint">Lower numbers appear first.</p>
+    </div>
+    @if (!editingCategory) {
+      <div class="saas-field">
+        <label for="menu-price">Price (INR)</label>
+        <input id="menu-price" name="price" type="number" min="0" max="999999.99" step="0.01" required [value]="item()?.price ?? ''">
+      </div>
+      <div class="saas-field">
+        <label for="menu-minutes">Preparation time (minutes)</label>
+        <input id="menu-minutes" name="minutes" type="number" min="0" max="1440" step="1" required [value]="item()?.preparationMinutes ?? ''">
+      </div>
+    }
+  </div>
+  @if (!editingCategory) {
+    <div class="saas-field">
+      <label for="menu-description">Description</label>
+      <textarea id="menu-description" name="description" maxlength="2000" [value]="details?.description ?? ''"></textarea>
+    </div>
+    <fieldset class="menu-fieldset" aria-describedby="menu-declarations-hint">
+      <legend>Images, ingredients and labels</legend>
+      <p id="menu-declarations-hint" class="menu-hint">Enter one value per line. Use HTTPS URLs for images, in display order.</p>
+      <div class="saas-fields">
+        <div class="saas-field">
+          <label for="menu-images">Image URLs</label>
+          <textarea id="menu-images" name="images" [value]="details?.images?.join('\n') ?? ''"></textarea>
+        </div>
+        <div class="saas-field">
+          <label for="menu-ingredients">Ingredients</label>
+          <textarea id="menu-ingredients" name="ingredients" [value]="details?.ingredients?.join('\n') ?? ''"></textarea>
+        </div>
+        <div class="saas-field">
+          <label for="menu-diet">Diet labels</label>
+          <textarea id="menu-diet" name="dietLabels" [value]="details?.dietLabels?.join('\n') ?? ''"></textarea>
+        </div>
+        <div class="saas-field">
+          <label for="menu-spice">Spice options</label>
+          <textarea id="menu-spice" name="spiceOptions" [value]="details?.spiceOptions?.join('\n') ?? ''"></textarea>
+        </div>
+      </div>
+      @let known = allergensKnown() ?? (details?.allergens != null);
+      <label class="menu-checkbox">
+        <input #allergenCheck type="checkbox" name="allergensKnown" [checked]="known"
+          (change)="allergensKnown.set(allergenCheck.checked)"> Allergen information is known
+      </label>
+      <div [hidden]="!known" class="saas-field">
+        <label for="menu-allergens">Allergens</label>
+        <textarea id="menu-allergens" name="allergens" [value]="details?.allergens?.join('\n') ?? ''" aria-describedby="menu-allergen-hint"></textarea>
+        <p id="menu-allergen-hint" class="menu-hint">Leave empty if there are no declared allergens.</p>
+      </div>
+      @if (!known) {
+        <p>Allergen information unknown.</p>
+      }
+    </fieldset>
+    @for (group of optionGroups; track group.key) {
+      <fieldset class="menu-fieldset">
+        <legend>{{ group.label }}</legend>
+        @for (row of options(group.key); track row.key; let index = $index) {
+          <div class="saas-fields">
+            <div class="saas-field">
+              <label [for]="group.key + '-' + row.key + '-name'">{{ group.label }} {{ index + 1 }} name</label>
+              <input [id]="group.key + '-' + row.key + '-name'" [name]="group.key + '-' + row.key + '-name'"
+                required maxlength="128" [value]="row.option?.name ?? ''">
+            </div>
+            <div class="saas-field">
+              <label [for]="group.key + '-' + row.key + '-price'">{{ group.label }} {{ index + 1 }} price adjustment (INR)</label>
+              <input [id]="group.key + '-' + row.key + '-price'" [name]="group.key + '-' + row.key + '-price'"
+                type="number" min="-999999.99" max="999999.99" step="0.01" required [value]="row.option?.priceAdjustment ?? 0">
+            </div>
+            <div class="menu-actions">
+              <button type="button" (click)="removeOption(group.key, row.key)" [attr.aria-label]="'Remove ' + group.label + ' option ' + (index + 1)">Remove</button>
+            </div>
+          </div>
+        }
+        <button type="button" (click)="addOption(group.key)" [disabled]="options(group.key).length >= 30">Add {{ group.label.toLowerCase() }} option</button>
+      </fieldset>
+    }
+    <label class="menu-checkbox">
+      <input type="checkbox" name="specialInstructions" [checked]="details?.allowSpecialInstructions ?? false">
+      Allow special instructions
+    </label>
+  }
+  <label class="menu-checkbox">
+    <input type="checkbox" name="archived" [checked]="record?.archived ?? false"> Archived
+  </label>
+  @if (validation(); as message) {
+    <p class="saas-error" role="alert">{{ message }}</p>
+  }
+  <div class="menu-actions">
+    <button type="submit" [disabled]="busy()">{{ editingCategory ? 'Save category' : 'Save item' }}</button>
+    <button type="button" [disabled]="busy()" (click)="cancelled.emit()">Cancel</button>
+  </div>
+</form>

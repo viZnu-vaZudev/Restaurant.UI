@@ -6,6 +6,7 @@ on:
       - feature/module-01-foundation
       - feature/module-02-saas-management
       - feature/module-03-restaurant-management
+      - feature/module-04-menu-management
   pull_request:
     branches: [main]
 
@@ -43,6 +44,12 @@ jobs:
         if: matrix.app != 'Restaurant.Customer'
         working-directory: ${{ matrix.app }}
       - run: npm run check:restaurant-api
+        if: matrix.app == 'Restaurant.Portal'
+        working-directory: ${{ matrix.app }}
+      - run: npm run check:menu-api
+        if: matrix.app == 'Restaurant.Portal'
+        working-directory: ${{ matrix.app }}
+      - run: npm run check:menu-api
         if: matrix.app == 'Restaurant.Portal'
         working-directory: ${{ matrix.app }}
       - run: npm run build

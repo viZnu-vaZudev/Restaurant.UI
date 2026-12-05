@@ -6,6 +6,8 @@ import { actionableError, management, type Branch, type Invitation, type Member,
 const permissions = [
   { id: 'restaurant.branches.profile.read', label: 'View assigned branch profiles' },
   { id: 'restaurant.branches.profile.write', label: 'Edit assigned branch profiles' },
+  { id: 'menu.branches.read', label: 'View assigned branch menus' },
+  { id: 'menu.branches.write', label: 'Edit assigned branch menus' },
 ] as const;
 
 @Component({

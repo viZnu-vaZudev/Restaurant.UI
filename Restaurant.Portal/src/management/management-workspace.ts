@@ -1,14 +1,15 @@
 import { Component, DestroyRef, computed, inject, output, signal } from '@angular/core';
 import { failureMessage } from '../../../shared/saas/saas-ui';
 import { management, type Branch, type BranchProfile, type Profile, type ProfileUpdate, type Tenant } from './management-api';
+import { MenuWorkspace } from '../menu/menu-workspace';
 import { ProfileEditor } from './profile-editor';
 import { StaffWorkspace } from './staff-workspace';
 
-type Page = 'restaurant' | 'branches' | 'staff';
+type Page = 'restaurant' | 'branches' | 'staff' | 'menu';
 
 @Component({
   selector: 'restaurant-management-workspace',
-  imports: [ProfileEditor, StaffWorkspace],
+  imports: [ProfileEditor, StaffWorkspace, MenuWorkspace],
   templateUrl: './management-workspace.html',
 })
 export class ManagementWorkspace {

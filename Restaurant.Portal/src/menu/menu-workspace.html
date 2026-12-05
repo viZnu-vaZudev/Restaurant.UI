@@ -1,0 +1,160 @@
+<section class="surface menu-surface" aria-labelledby="menu-workspace-title">
+  <h3 #workspaceTitle id="menu-workspace-title" tabindex="-1">Menu catalog</h3>
+
+  @if (isOwner()) {
+    <nav class="saas-menu" aria-label="Menu catalog sections">
+      <button type="button" [attr.aria-pressed]="mode() === 'master'" [disabled]="saving()" (click)="show('master')">Master catalog</button>
+      <button type="button" [attr.aria-pressed]="mode() === 'branch'" [disabled]="saving()" (click)="show('branch')">Branch menus</button>
+    </nav>
+  }
+
+  @if (mode() === 'branch' && branches().length) {
+    <div class="menu-actions">
+      <div class="saas-select">
+        <label for="menu-branch-choice">Branch</label>
+        <select id="menu-branch-choice" #branchChoice [disabled]="saving()" (change)="chooseBranch(branchChoice.value)">
+          @for (choice of branches(); track choice.id) {
+            <option [value]="choice.id" [selected]="choice.id === branchId()">{{ choice.name }}</option>
+          }
+        </select>
+      </div>
+      <button type="button" [attr.aria-pressed]="showGuest()" [disabled]="saving()" (click)="openGuest()">Guest catalog</button>
+    </div>
+  }
+
+  @if (status(); as message) {
+    <p class="menu-status" role="status">{{ message }}</p>
+  }
+  @if (saveError(); as message) {
+    <p role="alert" class="saas-error">{{ message }}</p>
+    <button type="button" (click)="reload()">Reload saved catalog</button>
+  }
+  @if (loading()) {
+    <p role="status">Loading menu…</p>
+  } @else if (readError(); as message) {
+    <p role="alert" class="saas-error">{{ message }}</p>
+    <button type="button" (click)="reload()">Try again</button>
+  } @else if (catalog(); as master) {
+    <div class="menu-actions">
+      <button type="button" [disabled]="saving()" (click)="editCategory()">Add category</button>
+      <button type="button" [disabled]="saving() || !hasActiveCategories(master.categories)" (click)="editItem()">Add item</button>
+    </div>
+    @if (selection(); as selected) {
+      @for (record of [selected]; track record) {
+        <section aria-labelledby="menu-editor-title">
+          <h4 #editorTitle id="menu-editor-title" tabindex="-1">
+            {{ record.kind === 'category' ? (record.category ? 'Edit category' : 'New category') : (record.item ? 'Edit item' : 'New item') }}
+          </h4>
+          @if (record.kind === 'category') {
+            <restaurant-catalog-editor kind="category" [category]="record.category" [categories]="master.categories"
+              [busy]="saving()" (categorySaved)="saveCategory(record.id, $event)" (cancelled)="closeEditor()" />
+          } @else {
+            <restaurant-catalog-editor kind="item" [item]="record.item" [categories]="master.categories"
+              [busy]="saving()" (itemSaved)="saveItem(record.id, $event)" (cancelled)="closeEditor()" />
+          }
+        </section>
+      }
+    }
+    <h4>Categories</h4>
+    <ul class="menu-list">
+      @for (category of menuOrder(master.categories); track category.id) {
+        <li>
+          <button type="button" [disabled]="saving()" [attr.aria-label]="'Edit category ' + categoryLabel(master.categories, category.id)"
+            (click)="editCategory(category)">{{ categoryLabel(master.categories, category.id) }}</button>
+          Order {{ category.sortOrder }}
+          @if (category.archived) { · Archived }
+        </li>
+      } @empty {
+        <li>No categories yet. Add a category before adding items.</li>
+      }
+    </ul>
+    <h4>Items</h4>
+    <ul class="menu-list">
+      @for (item of menuOrder(master.items); track item.id) {
+        <li>
+          <button type="button" [disabled]="saving()" [attr.aria-label]="'Edit item ' + item.name" (click)="editItem(item)">{{ item.name }}</button>
+          {{ categoryLabel(master.categories, item.categoryId) }} · {{ priceInr(item.price) }} · Order {{ item.sortOrder }}
+          @if (item.archived) { · Archived }
+          @if (item.details.allergens === null) { · Allergen information unknown }
+        </li>
+      } @empty {
+        <li>No items yet.</li>
+      }
+    </ul>
+  } @else if (branchManagement(); as current) {
+    @if (branch()?.canWrite) {
+      <form aria-label="Branch time zone" (submit)="saveTimeZone($event, current.timeZoneVersion)">
+        <div class="saas-field">
+          <label for="menu-time-zone">Branch time zone</label>
+          <input id="menu-time-zone" name="timeZone" [value]="current.timeZone" required maxlength="100" aria-describedby="menu-time-zone-hint">
+          <p id="menu-time-zone-hint" class="menu-hint">Use an IANA time zone, such as Asia/Kolkata.</p>
+        </div>
+        <button type="submit" [disabled]="saving()">Save time zone</button>
+      </form>
+    } @else {
+      <p>Branch time zone {{ current.timeZone }}. Your account has read-only access.</p>
+    }
+    @if (branchItem(); as selected) {
+      @for (record of [selected]; track record.id) {
+        <section aria-labelledby="menu-override-title">
+          <h4 #editorTitle id="menu-override-title" tabindex="-1">Overrides for {{ record.name }}</h4>
+          <restaurant-branch-menu-editor [item]="record" [override]="branchOverride()" [timeZone]="current.timeZone"
+            [busy]="saving()" (saved)="saveOverride(record.id, $event)" (cancelled)="closeEditor()" />
+        </section>
+      }
+    }
+    <h4>Branch items</h4>
+    <ul class="menu-list">
+      @for (item of activeItems(current); track item.id) {
+        @let override = overrideFor(current.overrides, item.id);
+        <li>
+          @if (branch()?.canWrite) {
+            <button type="button" [disabled]="saving()" [attr.aria-label]="'Edit overrides for ' + item.name"
+              (click)="editOverrides(item)">{{ item.name }}</button>
+          } @else {
+            <strong>{{ item.name }}</strong>
+          }
+          {{ categoryLabel(current.categories, item.categoryId) }} · {{ priceInr(override?.price ?? item.price) }}
+          @if (override?.price == null) { (inherited) }
+          · {{ override?.preparationMinutes ?? item.preparationMinutes }} min
+          @if (override?.preparationMinutes == null) { (inherited) }
+          @if (override?.soldOut) { · Sold out }
+          @if (override?.windows == null) {
+            · All hours (inherited)
+          } @else if (override?.windows?.length) {
+            · Weekly hours
+          } @else {
+            · Unavailable all week
+          }
+        </li>
+      } @empty {
+        <li>No active items are available for this branch.</li>
+      }
+    </ul>
+  } @else if (guestCatalog(); as guest) {
+    <h4>Guest catalog</h4>
+    <ul class="menu-list">
+      @for (item of menuOrder(guest.items); track item.id) {
+        <li>
+          <strong>{{ item.name }}</strong> · {{ categoryLabel(guest.categories, item.categoryId) }}
+          · {{ priceInr(item.price) }} · {{ item.preparationMinutes }} min
+          @if (item.status === 'soldOut') { · Sold out }
+          @if (item.details.allergens === null) {
+            <p>Allergen information unknown.</p>
+          } @else if (item.details.allergens.length) {
+            <p>Allergens {{ item.details.allergens.join(', ') }}</p>
+          } @else {
+            <p>No allergens declared.</p>
+          }
+          @if (item.details.description; as description) {
+            <p>{{ description }}</p>
+          }
+        </li>
+      } @empty {
+        <li>No items are currently visible to guests.</li>
+      }
+    </ul>
+  } @else if (mode() === 'branch') {
+    <p>No branches are available to your account.</p>
+  }
+</section>
