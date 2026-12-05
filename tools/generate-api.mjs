@@ -9,9 +9,10 @@ const inputPath = args.find((arg) => !arg.startsWith('--'));
 const contracts = {
   foundation: { title: 'Foundation', script: 'generate:api' },
   saas: { title: 'SaaS', script: 'generate:saas-api' },
+  menu: { title: 'Menu', script: 'generate:menu-api' },
   restaurant: { title: 'Restaurant Management', script: 'generate:restaurant-api' },
 };
-const contract = args.includes('--restaurant') ? 'restaurant' : args.includes('--saas') ? 'saas' : 'foundation';
+const contract = ['menu', 'restaurant', 'saas'].find((name) => args.includes('--' + name)) ?? 'foundation';
 const { title, script } = contracts[contract];
 const snapshot = inputPath
   ? pathToFileURL(resolve(inputPath))

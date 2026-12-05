@@ -1,23 +1,26 @@
 import createClient from 'openapi-fetch';
+import type { components as MenuComponents, paths as MenuPaths } from '../../../shared/menu-api.generated';
 import type { components, paths } from '../../../shared/restaurant-api.generated';
 import { SaasFormError, SaasRequestError } from '../../../shared/saas/saas-ui';
 import { csrfHeader, write } from '../saas/saas-api';
 
 type Schema = components['schemas'];
+type MenuSchema = MenuComponents['schemas'];
 export type Tenant = Schema['RestaurantTenant'];
 export type Branch = Schema['RestaurantBranch'];
 export type Profile = Schema['RestaurantProfile'];
 export type BranchProfile = Schema['BranchProfile'];
 export type Branding = Schema['RestaurantBranding'];
 export type ProfileUpdate = Schema['RestaurantProfileInput'];
-export type Role = Schema['RestaurantRole'];
+export type Role = MenuSchema['MenuRole'];
 export type Member = Schema['RestaurantStaffMember'];
 export type Invitation = Schema['RestaurantInvitation'];
 export type InviteInput = Schema['CreateRestaurantInvitationInput'];
-export type RoleInput = Schema['CreateRestaurantRoleInput'];
+export type RoleInput = MenuSchema['CreateMenuRoleInput'];
 export type MemberUpdate = Schema['UpdateRestaurantStaffInput'];
 
 const api = createClient<paths>({ credentials: 'same-origin', cache: 'no-store' });
+const menuApi = createClient<MenuPaths>({ credentials: 'same-origin', cache: 'no-store' });
 
 export class ManagementRequestError extends SaasRequestError {
   constructor(status: number, readonly detail?: string) {
@@ -57,13 +60,13 @@ export const management = {
   updateBranchProfile: async (tenantId: string, branchId: string, body: ProfileUpdate) => read(api.PUT('/api/v1/restaurant/tenants/{tenantId}/branches/{branchId}/profile', {
     params: { path: { tenantId, branchId }, header: await csrfHeader() }, body,
   })),
-  roles: (tenantId: string, signal: AbortSignal) => read(api.GET('/api/v1/restaurant/tenants/{tenantId}/roles', {
+  roles: (tenantId: string, signal: AbortSignal) => read(menuApi.GET('/api/v1/menu/tenants/{tenantId}/roles', {
     params: { path: { tenantId } }, signal,
   })),
-  createRole: async (tenantId: string, body: RoleInput) => read(api.POST('/api/v1/restaurant/tenants/{tenantId}/roles', {
+  createRole: async (tenantId: string, body: RoleInput) => read(menuApi.POST('/api/v1/menu/tenants/{tenantId}/roles', {
     params: { path: { tenantId }, header: await csrfHeader() }, body,
   })),
-  updateRole: async (tenantId: string, roleId: string, body: Schema['UpdateRestaurantRoleInput']) => read(api.PUT('/api/v1/restaurant/tenants/{tenantId}/roles/{roleId}', {
+  updateRole: async (tenantId: string, roleId: string, body: MenuSchema['UpdateMenuRoleInput']) => read(menuApi.PUT('/api/v1/menu/tenants/{tenantId}/roles/{roleId}', {
     params: { path: { tenantId, roleId }, header: await csrfHeader() }, body,
   })),
   staff: (tenantId: string, signal: AbortSignal) => read(api.GET('/api/v1/restaurant/tenants/{tenantId}/staff', {

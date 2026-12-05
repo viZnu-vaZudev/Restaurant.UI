@@ -1,0 +1,72 @@
+<form (submit)="submit($event)" aria-label="Branch overrides editor">
+  <div class="saas-fields">
+    <div class="saas-field">
+      <label for="menu-branch-price">Branch price (INR)</label>
+      <input id="menu-branch-price" name="price" type="number" min="0" max="999999.99" step="0.01"
+        [value]="override()?.price ?? ''" aria-describedby="menu-branch-price-hint">
+      <p id="menu-branch-price-hint" class="menu-hint">Leave blank to inherit {{ priceInr(item().price) }}.</p>
+    </div>
+    <div class="saas-field">
+      <label for="menu-branch-minutes">Branch preparation time (minutes)</label>
+      <input id="menu-branch-minutes" name="minutes" type="number" min="0" max="1440" step="1"
+        [value]="override()?.preparationMinutes ?? ''" aria-describedby="menu-branch-minutes-hint">
+      <p id="menu-branch-minutes-hint" class="menu-hint">Leave blank to inherit {{ item().preparationMinutes }} min.</p>
+    </div>
+    <div class="saas-field">
+      <label for="menu-sold-out">Sold out</label>
+      <select id="menu-sold-out" name="soldOut" aria-describedby="menu-sold-out-hint">
+        <option value="" [selected]="override()?.soldOut == null">Inherit (not sold out)</option>
+        <option value="true" [selected]="override()?.soldOut === true">Yes</option>
+        <option value="false" [selected]="override()?.soldOut === false">No</option>
+      </select>
+      <p id="menu-sold-out-hint" class="menu-hint">Sold-out items stay visible even outside weekly availability.</p>
+    </div>
+    <div class="saas-field">
+      <label for="menu-weekly-mode">Weekly availability</label>
+      <select #availabilityMode id="menu-weekly-mode" (change)="setMode(availabilityMode.value)">
+        <option value="inherit" [selected]="scheduleMode() === 'inherit'">Inherit (all hours)</option>
+        <option value="weekly" [selected]="scheduleMode() === 'weekly'">Use weekly windows</option>
+        <option value="unavailable" [selected]="scheduleMode() === 'unavailable'">Unavailable all week</option>
+      </select>
+    </div>
+  </div>
+  <fieldset class="menu-fieldset" [hidden]="scheduleMode() !== 'weekly'" aria-describedby="menu-window-hint">
+    <legend>Weekly windows</legend>
+    <p id="menu-window-hint" class="menu-hint">Times use {{ timeZone() }}. A window includes its start and excludes its end.
+      An earlier end time continues into the next day. Use 24:00 for midnight at the end of the selected day.</p>
+    @for (row of rows(); track row.key; let index = $index) {
+      <fieldset class="menu-fieldset">
+        <legend>Window {{ index + 1 }}</legend>
+        <div class="saas-fields">
+          <div class="saas-field">
+            <label [for]="'day-' + row.key">Day</label>
+            <select [id]="'day-' + row.key" [name]="'day-' + row.key">
+              @for (day of days; track day; let value = $index) {
+                <option [value]="value" [selected]="(row.window?.dayOfWeek ?? 0) === value">{{ day }}</option>
+              }
+            </select>
+          </div>
+          <div class="saas-field">
+            <label [for]="'start-' + row.key">Start (HH:MM)</label>
+            <input [id]="'start-' + row.key" [name]="'start-' + row.key" placeholder="09:00"
+              [disabled]="scheduleMode() !== 'weekly'" required pattern="([01][0-9]|2[0-3]):[0-5][0-9]" [value]="row.window?.start ?? ''">
+          </div>
+          <div class="saas-field">
+            <label [for]="'end-' + row.key">End (HH:MM)</label>
+            <input [id]="'end-' + row.key" [name]="'end-' + row.key" placeholder="17:00"
+              [disabled]="scheduleMode() !== 'weekly'" required pattern="(([01][0-9]|2[0-3]):[0-5][0-9])|24:00" [value]="row.window?.end ?? ''">
+          </div>
+        </div>
+        <button type="button" (click)="removeWindow(row.key)" [attr.aria-label]="'Remove window ' + (index + 1)">Remove window</button>
+      </fieldset>
+    }
+    <button type="button" (click)="addWindow()" [disabled]="rows().length >= 50">Add window</button>
+  </fieldset>
+  @if (validation(); as message) {
+    <p role="alert" class="saas-error">{{ message }}</p>
+  }
+  <div class="menu-actions">
+    <button type="submit" [disabled]="busy()">Save overrides</button>
+    <button type="button" [disabled]="busy()" (click)="cancelled.emit()">Cancel</button>
+  </div>
+</form>

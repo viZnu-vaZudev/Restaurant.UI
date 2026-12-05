@@ -15,7 +15,9 @@
     "generate:saas-api": "node ../tools/generate-api.mjs --saas",
     "check:saas-api": "node ../tools/generate-api.mjs --saas --check",
     "generate:restaurant-api": "node ../tools/generate-api.mjs --restaurant",
-    "check:restaurant-api": "node ../tools/generate-api.mjs --restaurant --check"
+    "check:restaurant-api": "node ../tools/generate-api.mjs --restaurant --check",
+    "generate:menu-api": "node ../tools/generate-api.mjs --menu",
+    "check:menu-api": "node ../tools/generate-api.mjs --menu --check"
   },
   "dependencies": {
     "@angular/common": "22.3.0",

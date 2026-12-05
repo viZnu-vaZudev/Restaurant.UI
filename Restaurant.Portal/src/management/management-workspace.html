@@ -17,6 +17,7 @@
       @if (tenant()?.isOwner) {
         <button type="button" [attr.aria-pressed]="page() === 'staff'" (click)="show('staff')">Staff and roles</button>
       }
+      <button type="button" [attr.aria-pressed]="page() === 'menu'" (click)="show('menu')">Menu catalog</button>
     </nav>
   }
   @if (loading()) {
@@ -52,6 +53,13 @@
   @if (page() === 'staff' && tenant()?.isOwner) {
     @for (id of [tenantId()]; track id) {
       <restaurant-staff-workspace [tenantId]="id" (recordsChanged)="recordsChanged.emit()" />
+    }
+  }
+  @if (page() === 'menu') {
+    @if (tenant(); as currentRestaurant) {
+      @for (restaurant of [currentRestaurant]; track restaurant.id) {
+        <restaurant-menu-workspace [tenantId]="restaurant.id" [isOwner]="restaurant.isOwner" />
+      }
     }
   }
 </section>
