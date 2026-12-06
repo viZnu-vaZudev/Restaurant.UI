@@ -36,6 +36,7 @@
     }
   </div>
   @if (!editingCategory) {
+    <restaurant-menu-offer-editor [offer]="item()?.offer" />
     <div class="saas-field">
       <label for="menu-description">Description</label>
       <textarea id="menu-description" name="description" maxlength="2000" [value]="details?.description ?? ''"></textarea>

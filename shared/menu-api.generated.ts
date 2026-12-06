@@ -167,6 +167,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/menu/tenants/{tenantId}/branches/{branchId}/public-catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Anonymous branch catalog; hides archived and scheduled unavailable items. Active branch offers override active master offers. Offer intervals are UTC, start inclusive and end exclusive. */
+        get: operations["getPublicMenuCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -214,6 +231,7 @@ export interface components {
              * @description Use zero for creation and the currently stored version for updates.
              */
             version: number;
+            offer?: components["schemas"]["MenuOffer"] | null;
         };
         MenuItemInput: {
             /** Format: uuid */
@@ -230,6 +248,7 @@ export interface components {
              * @description Use zero for creation and the currently stored version for updates.
              */
             version: number;
+            offer?: components["schemas"]["MenuOffer"] | null;
         };
         MenuOption: {
             name: string;
@@ -271,6 +290,7 @@ export interface components {
              * @description Use zero for creation and the currently stored version for updates.
              */
             version: number;
+            offer?: components["schemas"]["MenuOffer"] | null;
         };
         MenuOverrideInput: {
             /** @description INR in major units. */
@@ -284,6 +304,7 @@ export interface components {
              * @description Use zero for creation and the currently stored version for updates.
              */
             version: number;
+            offer?: components["schemas"]["MenuOffer"] | null;
         };
         MenuTimeZoneInput: {
             /** @description IANA time zone identifier. */
@@ -337,6 +358,9 @@ export interface components {
             details: components["schemas"]["MenuDetails"];
             /** @enum {string} */
             status: "available" | "soldOut" | "scheduledUnavailable";
+            offer: components["schemas"]["MenuOffer"] | null;
+            originalPrice: number;
+            discountedPrice: number;
         };
         ResolvedMenuCatalog: {
             categories: components["schemas"]["ResolvedMenuCategory"][];
@@ -370,6 +394,15 @@ export interface components {
             permissions: ("restaurant.branches.profile.read" | "restaurant.branches.profile.write" | "menu.branches.read" | "menu.branches.write")[];
             /** Format: int64 */
             version: number;
+        };
+        MenuOffer: {
+            /** @enum {string} */
+            kind: "fixed" | "percentage";
+            value: number;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
         };
     };
     responses: never;
@@ -1172,6 +1205,65 @@ export interface operations {
                 };
             };
             /** @description Restaurant management or invitation delivery unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getPublicMenuCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                branchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResolvedMenuCatalog"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Permission denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Branch unavailable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Menu management unavailable */
             503: {
                 headers: {
                     [name: string]: unknown;

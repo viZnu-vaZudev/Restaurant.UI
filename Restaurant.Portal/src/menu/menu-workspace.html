@@ -133,27 +133,7 @@
     </ul>
   } @else if (guestCatalog(); as guest) {
     <h4>Guest catalog</h4>
-    <ul class="menu-list">
-      @for (item of menuOrder(guest.items); track item.id) {
-        <li>
-          <strong>{{ item.name }}</strong> · {{ categoryLabel(guest.categories, item.categoryId) }}
-          · {{ priceInr(item.price) }} · {{ item.preparationMinutes }} min
-          @if (item.status === 'soldOut') { · Sold out }
-          @if (item.details.allergens === null) {
-            <p>Allergen information unknown.</p>
-          } @else if (item.details.allergens.length) {
-            <p>Allergens {{ item.details.allergens.join(', ') }}</p>
-          } @else {
-            <p>No allergens declared.</p>
-          }
-          @if (item.details.description; as description) {
-            <p>{{ description }}</p>
-          }
-        </li>
-      } @empty {
-        <li>No items are currently visible to guests.</li>
-      }
-    </ul>
+    <restaurant-public-menu [catalog]="guest" />
   } @else if (mode() === 'branch') {
     <p>No branches are available to your account.</p>
   }
