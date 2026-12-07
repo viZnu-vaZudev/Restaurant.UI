@@ -49,6 +49,9 @@
         <restaurant-saas-table class="surface" [table]="item" />
       }
     }
+    @if (page() === 'audit' && mayManagePermissions()) {
+      <restaurant-access-management (saved)="load()" />
+    }
     @if (readyPage() === page()) {
       @for (action of actions(); track action.id) {
         <restaurant-saas-action class="surface" [action]="action" />

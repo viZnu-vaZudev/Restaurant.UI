@@ -1,0 +1,66 @@
+<section class="surface" aria-labelledby="access-heading" [attr.aria-busy]="loading() || saving()">
+  <h3 id="access-heading">Administrator access</h3>
+  <form (submit)="$event.preventDefault(); directory()">
+    <label for="administrator-search">Search administrators by name, email or ID</label>
+    <input id="administrator-search" type="search" #searchInput [value]="search()" (input)="searchChanged(searchInput.value)" aria-describedby="administrator-search-help" aria-controls="administrator-suggestions" (keydown.escape)="dismissSuggestions()" [disabled]="saving()">
+    <p id="administrator-search-help">Suggestions appear as you type. Press Tab to reach a suggestion and Enter to select it. Press Escape to dismiss suggestions, or Search to browse the directory.</p>
+    <div id="administrator-suggestions" (keydown.escape)="dismissSuggestions(); searchInput.focus()">
+      @if (suggesting()) { <p role="status">Finding suggestions…</p> }
+      @if (suggestionError()) { <p role="alert">{{ suggestionError() }}</p> }
+      @if (suggestions().length) {
+        <ul aria-label="Administrator suggestions">
+          @for (item of suggestions(); track item.id) {
+            <li><button type="button" (click)="choose(item); searchInput.focus()" [disabled]="saving()">{{ item.displayName }} · {{ item.email }} · {{ item.id }}</button></li>
+          }
+        </ul>
+      }
+    </div>
+    <button type="submit" [disabled]="saving()">Search</button>
+  </form>
+  @if (loading()) { <p role="status">Loading administrators…</p> }
+  <ul aria-label="Administrator directory">
+    @for (item of administrators(); track item.id) {
+      <li><button type="button" (click)="choose(item)" [disabled]="saving()" [attr.aria-pressed]="administrator()?.id === item.id">{{ item.displayName }} · {{ item.email }} · {{ item.id }}</button></li>
+    } @empty { @if (!loading()) { <li>No administrators found.</li> } }
+  </ul>
+  <p role="status">{{ total() }} administrators · Page {{ page() }}</p>
+  <button type="button" (click)="directory(page() - 1)" [disabled]="page() <= 1 || loading() || saving()">Previous</button>
+  <button type="button" (click)="directory(page() + 1)" [disabled]="page() * 20 >= total() || loading() || saving()">Next</button>
+  @if (error()) { <p role="alert" class="saas-error">{{ error() }}</p> }
+  @if (success()) { <p role="status">{{ success() }}</p> }
+  @if (administrator(); as admin) {
+    <h4>Permissions for {{ admin.displayName }} ({{ admin.email }})</h4>
+    <button type="button" (click)="choose(admin)" [disabled]="saving()">Reload current permissions</button>
+    @if (!version() && !error()) { <p role="status">Loading current permissions…</p> }
+    @if (version()) {
+      <fieldset [disabled]="saving()">
+        <legend>Select permissions</legend>
+        <label for="permission-filter">Search permissions</label>
+        <input id="permission-filter" type="search" #permissionFilter (input)="filter.set(permissionFilter.value)">
+        <button type="button" (click)="change(catalogue().map(permissionName))">Select all permissions</button>
+        <button type="button" (click)="change([])">Clear all permissions</button>
+        @for (group of groups(); track group.name) {
+          <fieldset><legend>{{ group.name }}</legend>
+            @for (permission of group.items; track permission.name) {
+              <label><input type="checkbox" [checked]="selected().includes(permission.name)" #checkbox (change)="toggle(permission.name, checkbox.checked)">{{ permission.name }}</label>
+            }
+          </fieldset>
+        } @empty { <p>No permissions match your search.</p> }
+      </fieldset>
+      <section aria-label="Permission change preview" aria-live="polite">
+        <h4>Change preview</h4>
+        <p>Grant: {{ grants().join(', ') || 'None' }}</p>
+        <p>Retain: {{ retained().join(', ') || 'None' }}</p>
+        <p>Revoke: {{ revokes().join(', ') || 'None' }}</p>
+      </section>
+      @if (confirming()) {
+        <p role="alert">Confirm replacing permissions for {{ admin.displayName }} ({{ admin.email }}). {{ grants().length }} grants and {{ revokes().length }} revocations.</p>
+        <button type="button" (click)="save()" [disabled]="saving()">Confirm and save permissions</button>
+        <button type="button" (click)="confirming.set(false)" [disabled]="saving()">Cancel</button>
+      } @else {
+        <button type="button" (click)="confirming.set(true)" [disabled]="!changed() || saving()">Review and save permissions</button>
+      }
+      @if (saving()) { <p role="status">Saving permissions…</p> }
+    }
+  }
+</section>
