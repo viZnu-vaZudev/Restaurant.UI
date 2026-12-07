@@ -4,7 +4,7 @@ import type { paths } from '../../../shared/saas-api.generated';
 import { SaasRequestError } from '../../../shared/saas/saas-ui';
 
 const options = { credentials: 'same-origin', cache: 'no-store' } as const;
-const foundation = createClient<FoundationPaths>(options);
+export const foundation = createClient<FoundationPaths>(options);
 export const saas = createClient<paths>(options);
 
 export async function read<T>(request: Promise<{ data?: T; response: Response }>): Promise<T> {

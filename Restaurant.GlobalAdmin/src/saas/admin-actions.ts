@@ -268,19 +268,6 @@ export function adminActions(page: AdminPage, model: ActionContext): SaasAction[
         }
       }
       break;
-    case 'audit':
-      if (may(p.permissionsManage)) {
-        actions.push(action('admin-permission', 'Manage an administrator permission', [
-          field('userId', 'Administrator user ID', 36),
-          choice('permission', 'Permission', choices(Object.values(p))),
-          choice('granted', 'Grant permission', yesNo),
-        ], (values) => mutate((header) => saas.PUT('/api/v1/saas/admin/permissions', {
-          params: { header }, body: {
-            userId: value(values, 'userId'), permission: value(values, 'permission'), granted: value(values, 'granted') === 'true',
-          },
-        })), 'Apply permission'));
-      }
-      break;
   }
   return actions;
 }

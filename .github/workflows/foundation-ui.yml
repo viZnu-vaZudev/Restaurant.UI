@@ -7,6 +7,7 @@ on:
       - feature/module-02-saas-management
       - feature/module-03-restaurant-management
       - feature/module-04-menu-management
+      - feature/m02-enh-01-access-management
   pull_request:
     branches: [main]
 

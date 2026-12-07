@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import type { components } from '../../../shared/saas-api.generated';
 import { dateTime, failureMessage, rupees, type SaasTable } from '../../../shared/saas/saas-ui';
+import { AccessManagement } from './access-management';
 import { SaasActionForm } from './action-form';
 import { adminActions } from './admin-actions';
 import { adminPages, permissions as p, table, type AdminPage } from './admin-data';
@@ -11,7 +12,7 @@ type Schemas = components['schemas'];
 
 @Component({
   selector: 'restaurant-admin-workspace',
-  imports: [SaasActionForm, SaasDataTable],
+  imports: [SaasActionForm, SaasDataTable, AccessManagement],
   templateUrl: './admin-workspace.html',
 })
 export class AdminWorkspace {
@@ -38,6 +39,7 @@ export class AdminWorkspace {
   protected readonly tickets = signal<Schemas['SupportTicket'][]>([]);
   protected readonly announcements = signal<Schemas['Announcement'][]>([]);
   protected readonly grants = signal<Schemas['SupportGrant'][]>([]);
+  protected readonly mayManagePermissions = computed(() => this.may(p.permissionsManage));
   protected readonly mayOpenSupportGrant = computed(() => this.may(p.supportAccess));
   private readonly mayListSupportGrants = computed(() =>
     this.may(p.supportRead) || this.may(p.supportWrite) || this.may(p.supportAccess));
