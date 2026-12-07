@@ -62,6 +62,8 @@
     }
     <button type="button" (click)="addWindow()" [disabled]="rows().length >= 50">Add window</button>
   </fieldset>
+  <restaurant-menu-offer-editor [offer]="override()?.offer" />
+  <p class="menu-hint">With no active branch offer, an active master offer applies.</p>
   @if (validation(); as message) {
     <p role="alert" class="saas-error">{{ message }}</p>
   }

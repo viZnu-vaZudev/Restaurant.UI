@@ -2,10 +2,13 @@ import { Component, computed, input, output, signal } from '@angular/core';
 import type { Category, CategoryInput, Item, ItemInput, Option } from './menu-api';
 import { field, lines, menuOrder, requiredText } from './menu-ui';
 
+import { MenuOfferEditor, readOffer } from './menu-offer-editor';
+
 type OptionGroup = 'variants' | 'portions' | 'addOns';
 
 @Component({
   selector: 'restaurant-catalog-editor',
+  imports: [MenuOfferEditor],
   templateUrl: './catalog-editor.html',
 })
 export class CatalogEditor {
@@ -82,6 +85,7 @@ export class CatalogEditor {
         categoryId: requiredText(values, 'category', 'Category'),
         name, sortOrder, archived, version: this.item()?.version ?? 0,
         price: Number(field(values, 'price')),
+        offer: readOffer(values),
         preparationMinutes: Number(field(values, 'minutes')),
         details: {
           description: field(values, 'description') || null,

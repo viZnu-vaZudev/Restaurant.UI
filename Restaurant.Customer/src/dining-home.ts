@@ -1,10 +1,12 @@
 import {
   afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, signal, viewChild,
 } from '@angular/core';
+import { PublicMenu } from './public-menu';
 import { DINING_AVAILABILITY } from './dining-api';
 
 @Component({
   selector: 'restaurant-root',
+  imports: [PublicMenu],
   template: `
     <main>
       <h1>Restaurant dining</h1>
@@ -16,6 +18,7 @@ import { DINING_AVAILABILITY } from './dining-api';
           </button>
         }
       </section>
+      <restaurant-menu-browser />
     </main>
   `,
 })
