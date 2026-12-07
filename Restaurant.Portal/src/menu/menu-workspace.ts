@@ -1,4 +1,5 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, Injector, ViewEncapsulation, computed, inject, input, signal, viewChild } from '@angular/core';
+import { MenuCatalog } from './menu-catalog';
 import { BranchEditor } from './branch-editor';
 import { CatalogEditor } from './catalog-editor';
 import {
@@ -12,7 +13,7 @@ type Selection = { kind: 'category'; id: string; category?: Category } | { kind:
 
 @Component({
   selector: 'restaurant-menu-workspace',
-  imports: [BranchEditor, CatalogEditor],
+  imports: [BranchEditor, CatalogEditor, MenuCatalog],
   templateUrl: './menu-workspace.html',
   styleUrl: './menu.css',
   encapsulation: ViewEncapsulation.None,

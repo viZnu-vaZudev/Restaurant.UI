@@ -49,7 +49,7 @@ describe('Branch menu editor', () => {
     form.submit();
 
     expect(form.saved).toHaveBeenCalledWith({
-      price: null, preparationMinutes: null, soldOut: null, windows: null, version: 3,
+      offer: null, price: null, preparationMinutes: null, soldOut: null, windows: null, version: 3,
     });
   });
 
@@ -62,7 +62,44 @@ describe('Branch menu editor', () => {
     form.submit();
 
     expect(form.saved).toHaveBeenCalledWith({
-      price: 0, preparationMinutes: 0, soldOut: false, windows: [], version: 0,
+      offer: null, price: 0, preparationMinutes: 0, soldOut: false, windows: [], version: 0,
     });
   });
+});
+
+describe('Branch scheduled offers', () => {
+  it('saves a UTC percentage offer and removes it to inherit the master offer', () => {
+    const form = editor();
+    form.set('#menu-offer-kind', 'percentage');
+    form.set('#menu-offer-value', '25');
+    form.set('#menu-offer-start', '2026-12-06T10:00');
+    form.set('#menu-offer-end', '2026-12-07T10:00');
+    form.submit();
+    expect(form.saved).toHaveBeenLastCalledWith(expect.objectContaining({ offer: {
+      kind: 'percentage', value: 25, startsAt: '2026-12-06T10:00:00.000Z', endsAt: '2026-12-07T10:00:00.000Z',
+    } }));
+    form.set('#menu-offer-kind', '');
+    form.submit();
+    expect(form.saved).toHaveBeenLastCalledWith(expect.objectContaining({ offer: null }));
+  });
+
+  it('rejects excessive percentages and reversed dates', () => {
+    const form = editor();
+    form.set('#menu-offer-kind', 'percentage');
+    form.set('#menu-offer-value', '101');
+    form.set('#menu-offer-start', '2026-12-07T10:00');
+    form.set('#menu-offer-end', '2026-12-06T10:00');
+    form.submit();
+    expect(form.saved).not.toHaveBeenCalled();
+    form.set('#menu-offer-value', '25');
+    form.submit();
+    expect(form.saved).not.toHaveBeenCalled();
+  });
+});
+
+it('preserves offer timestamp seconds and milliseconds when saving an existing offer', () => {
+  const offer = { kind: 'fixed' as const, value: 10, startsAt: '2026-12-06T10:00:12.123Z', endsAt: '2026-12-07T10:00:34.456Z' };
+  const form = editor({ itemId: item.id, price: null, preparationMinutes: null, soldOut: null, windows: null, version: 2, offer });
+  form.submit();
+  expect(form.saved).toHaveBeenCalledWith(expect.objectContaining({ offer }));
 });

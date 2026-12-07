@@ -1,0 +1,37 @@
+
+    <ul class="menu-list">
+      @for (item of orderedItems(); track item.id) {
+        <li>
+          <h3>{{ item.name }}</h3>
+          <p>{{ categoryLabel(item.categoryId) }} · {{ item.preparationMinutes }} min</p>
+          <p>
+            @if (item.offer) { <del>{{ priceInr(item.originalPrice ?? item.price) }}</del> }
+            <strong>{{ priceInr(item.discountedPrice ?? item.price) }}</strong>
+          </p>
+          @if (item.offer; as offer) {
+            <p>{{ offer.kind === 'percentage' ? offer.value + '%' : priceInr(offer.value) }} off
+              · Ends {{ offer.endsAt }}</p>
+          }
+          @if (item.status === 'soldOut') { <p>Sold out</p> }
+          @if (item.status === 'scheduledUnavailable') { <p>Currently unavailable</p> }
+          @if (item.details.description; as description) { <p>{{ description }}</p> }
+          @for (image of item.details.images; track $index) { <img [src]="image" [alt]="item.name" loading="lazy" width="240"> }
+          @if (item.details.ingredients.length) { <p>Ingredients: {{ item.details.ingredients.join(', ') }}</p> }
+          @if (item.details.allergens === null) { <p>Allergen information unknown.</p> }
+          @else if (item.details.allergens.length) { <p>Allergens: {{ item.details.allergens.join(', ') }}</p> }
+          @else { <p>No allergens declared.</p> }
+          @if (item.details.dietLabels.length) { <p>{{ item.details.dietLabels.join(', ') }}</p> }
+          @for (group of optionGroups; track group.key) {
+            @if (item.details[group.key].length) {
+              <p>{{ group.label }}:
+                @for (option of item.details[group.key]; track $index) {
+                  <span>{{ option.name }} ({{ priceInr(option.priceAdjustment) }}) </span>
+                }
+              </p>
+            }
+          }
+          @if (item.details.spiceOptions.length) { <p>Spice options: {{ item.details.spiceOptions.join(', ') }}</p> }
+          @if (item.details.allowSpecialInstructions) { <p>Special instructions supported.</p> }
+        </li>
+      } @empty { <li>No items are currently visible to guests.</li> }
+    </ul>

@@ -2,8 +2,11 @@ import { Component, input, output, signal } from '@angular/core';
 import type { Item, Override, OverrideInput, Window } from './menu-api';
 import { field, priceInr } from './menu-ui';
 
+import { MenuOfferEditor, readOffer } from './menu-offer-editor';
+
 @Component({
   selector: 'restaurant-branch-menu-editor',
+  imports: [MenuOfferEditor],
   templateUrl: './branch-editor.html',
 })
 export class BranchEditor {
@@ -55,7 +58,9 @@ export class BranchEditor {
       this.validation.set('Add at least one weekly availability window.');
       return;
     }
+    try {
     this.saved.emit({
+      offer: readOffer(values),
       price: price ? Number(price) : null,
       preparationMinutes: minutes ? Number(minutes) : null,
       soldOut: soldOut ? soldOut === 'true' : null,
@@ -66,5 +71,8 @@ export class BranchEditor {
       })),
       version: this.override()?.version ?? 0,
     });
+    } catch (error) {
+      this.validation.set(error instanceof Error ? error.message : 'Check offer values.');
+    }
   }
 }
