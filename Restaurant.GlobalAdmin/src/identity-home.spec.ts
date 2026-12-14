@@ -14,6 +14,7 @@ const identityApi = {
 describe('Global administration home', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    history.replaceState(null, '', '/global-admin/?view=plans');
     TestBed.configureTestingModule({ providers: [{ provide: IDENTITY_API, useValue: identityApi }] });
   });
 
@@ -21,9 +22,11 @@ describe('Global administration home', () => {
     identityApi.getSession.mockResolvedValue({ authenticated: false, displayName: null });
     const fixture = TestBed.createComponent(IdentityHome);
     await fixture.whenStable();
-    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a');
+    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a[href^="/api/v1/session/login"]');
 
-    expect(link?.getAttribute('href')).toBe('/api/v1/session/login?app=globalAdmin');
+    const url = new URL(link!.href);
+    expect(url.searchParams.get('app')).toBe('globalAdmin');
+    expect(url.searchParams.get('returnUrl')).toBe('/global-admin/?view=plans');
   });
 
   it('checks application access and does not show account details when access is denied', async () => {
@@ -44,12 +47,12 @@ describe('Global administration home', () => {
     identityApi.endSession.mockResolvedValue(204);
     const fixture = TestBed.createComponent(IdentityHome);
     await fixture.whenStable();
-    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('[aria-label="Session"] button');
 
     button.focus();
     button.click();
     await fixture.whenStable();
 
-    expect(button.ownerDocument.activeElement).toBe(fixture.nativeElement.querySelector('a'));
+    expect(button.ownerDocument.activeElement).toBe(fixture.nativeElement.querySelector('a[href^="/api/v1/session/login"]'));
   });
 });

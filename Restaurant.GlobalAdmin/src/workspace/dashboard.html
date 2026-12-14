@@ -1,0 +1,30 @@
+<section class="ga-page" aria-labelledby="dashboard-title" [attr.aria-busy]="loading()">
+  <header class="ga-page-heading"><div><p class="ga-eyebrow">Platform overview</p><h2 id="dashboard-title">Welcome in, <span>{{ displayName() }}</span></h2><p>One clear view of your restaurant platform.</p></div><button class="secondary" type="button" (click)="load()" [disabled]="loading()">Refresh overview</button></header>
+  @if (loading()) { <p role="status">Loading platform records…</p> }
+  @if (error()) { <div class="ga-message"><p role="alert">{{ error() }}</p><button type="button" (click)="load()">Retry overview</button></div> }
+  @if (data(); as overview) {
+    <div class="ga-metric-grid">
+      <article class="surface ga-metric"><p>Restaurants</p><strong>{{ overview.tenantCount ?? 'Unavailable' }}</strong>@if (overview.tenantCount === null) { <small>Requires restaurant read permission.</small> }</article>
+      <article class="surface ga-metric"><p>Active subscriptions</p><strong>{{ overview.activeSubscriptionCount ?? 'Unavailable' }}</strong>@if (overview.activeSubscriptionCount === null) { <small>Requires subscription read permission.</small> }</article>
+      <article class="surface ga-metric"><p>Verified revenue</p><strong>{{ money(overview.verifiedRevenueMinor) }}</strong><small>Verified payments, counted once.</small></article>
+      <article class="surface ga-metric"><p>Payments to review</p><strong>{{ overview.pendingPaymentCount ?? 'Unavailable' }}</strong>@if (overview.pendingPaymentCount === null) { <small>Requires subscription read permission.</small> }</article>
+    </div>
+    <div class="ga-dashboard-grid">
+      <article class="surface ga-chart"><div class="ga-card-heading"><h3>Verified revenue</h3><span class="status">Last six UTC months</span></div>
+        @if (points().length) {
+          <svg viewBox="0 0 568 224" role="img" [attr.aria-label]="chartDescription()"><path class="ga-chart-grid" d="M24 36H544 M24 110H544 M24 184H544"/><polyline class="ga-chart-line" [attr.points]="line()"/>
+            @for (point of points(); track point.month) { <circle class="ga-chart-point" [attr.cx]="point.x" [attr.cy]="point.y" r="4"/><text [attr.x]="point.x" y="214" text-anchor="middle">{{ point.month }}</text> }
+          </svg>
+          <p class="ga-caption">Date basis: {{ overview.revenueDateBasis }}. Payment verification changes the total; this is not an expense or profit forecast.</p>
+        } @else { <p>No revenue history is available.</p> }
+      </article>
+      <article class="surface"><h3>Subscription summary</h3><ul class="ga-status-list">@for (item of overview.subscriptionStatuses; track item.status) { <li><span>{{ item.status }}</span><strong>{{ item.count }}</strong></li> } @empty { <li>No subscription totals are available for your permissions.</li> }</ul><p class="ga-caption">Expiry is evaluated at the time of the request.</p></article>
+      <article class="surface"><h3>Financial coverage</h3><p>Revenue comes from verified subscription payments.</p>@if (!overview.expenseDataAvailable) { <p class="ga-caption">Expense and profit records are not available from the current backend. No estimated costs or profit are shown.</p> }@if (!overview.errorTelemetryAvailable) { <p class="ga-caption">Error telemetry is not connected.</p> }</article>
+    </div>
+    @if (secondaryError()) { <p role="alert">{{ secondaryError() }}</p> }
+    <div class="ga-dashboard-lower">
+      @if (mayReadTenants()) { <article class="surface"><div class="ga-card-heading"><h3>Recent restaurants</h3><button type="button" class="secondary" (click)="navigate.emit('tenants')">View restaurants</button></div><ul class="ga-record-cards">@for (tenant of tenants(); track tenant.id) { <li><strong>{{ tenant.name }}</strong><span>{{ tenant.subscriptionStatus ?? 'Subscription status unavailable' }}</span><small>{{ date(tenant.createdAt) }}</small></li> } @empty { <li>No restaurants have been created.</li> }</ul></article> }
+      @if (mayReadAudit()) { <article class="surface"><div class="ga-card-heading"><h3>Recent activity</h3><button type="button" class="secondary" (click)="navigate.emit('audit')">Open audit history</button></div><ul class="ga-record-cards">@for (event of events(); track event.id) { <li><small>{{ date(event.occurredAt) }}</small><strong>{{ event.action }}</strong><span>{{ event.outcome }}</span></li> } @empty { <li>No audit events have been recorded.</li> }</ul></article> }
+    </div>
+  }
+</section>

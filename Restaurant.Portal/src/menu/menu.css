@@ -43,7 +43,7 @@ restaurant-menu-workspace .saas-field textarea {
   padding: 0.5rem 0.6rem;
   border: 1px solid var(--muted);
   border-radius: 0.4rem;
-  background: white;
+  background: var(--surface);
   color: inherit;
   font: inherit;
   resize: vertical;

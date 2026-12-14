@@ -1,11 +1,22 @@
 <section class="saas-space" aria-label="SaaS administration">
-  <h2>SaaS administration</h2>
+  <h2 class="ga-sr-only">SaaS administration</h2>
   @if (pages().length) {
     <nav class="saas-menu" aria-label="SaaS administration sections">
       @for (item of pages(); track item.key) {
         <button type="button" [attr.aria-pressed]="page() === item.key" (click)="show(item.key)">{{ item.label }}</button>
       }
     </nav>
+    @if (page() === 'dashboard') { <restaurant-admin-dashboard [displayName]="displayName()" [mayReadTenants]="mayReadTenants()" [mayReadAudit]="mayReadAudit()" (navigate)="show($event)" /> }
+    @if (page() === 'revenue' || page() === 'reports') { <restaurant-admin-revenue [reportMode]="page() === 'reports'" /> }
+    @if (!pending() && !error()) {
+      @if (page() === 'tenants' && may(permission.tenantRead)) { <restaurant-admin-records resource="tenants" (selected)="selectRecord($event)" /> }
+      @if (page() === 'plans' && may(permission.planRead)) { <restaurant-admin-records resource="plans" (selected)="selectRecord($event)" /> }
+      @if (page() === 'subscriptions') {
+        @if (may(permission.subscriptionRead)) { <restaurant-admin-records resource="subscriptions" (selected)="selectRecord($event)" /> }
+        @if (may(permission.subscriptionRead) || may(permission.paymentVerify)) { <restaurant-admin-records resource="payments" (selected)="selectRecord($event)" /> }
+      }
+    }
+    @if (page() === 'plans' && selectedPlan(); as plan) { <section class="surface ga-plan-detail"><h3>{{ plan.name }} details</h3><p>Features: {{ plan.features.join(', ') || 'None configured' }}</p><dl>@for (limit of plan.featureLimits | keyvalue; track limit.key) { <dt>{{ limit.key }}</dt><dd>{{ limit.value }}</dd> }</dl></section> }
     @if (page() === 'tenants' || page() === 'subscriptions') {
       @if (tenants().length) {
         <div class="saas-select">
@@ -54,7 +65,7 @@
     }
     @if (readyPage() === page()) {
       @for (action of actions(); track action.id) {
-        <restaurant-saas-action class="surface" [action]="action" />
+        <details class="surface ga-operation"><summary>{{ action.title }}</summary><restaurant-saas-action [action]="action" /></details>
       }
     }
     @if (page() === 'support' && mayOpenSupportGrant() && grants().length) {

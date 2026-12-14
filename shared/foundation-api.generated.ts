@@ -194,6 +194,8 @@ export interface operations {
         parameters: {
             query: {
                 app: "portal" | "globalAdmin";
+                /** @description Optional local route within the selected application, including query or fragment. Defaults to the application landing route. */
+                returnUrl?: string;
             };
             header?: never;
             path?: never;
@@ -209,7 +211,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Invalid application */
+            /** @description Invalid application or return URL */
             400: {
                 headers: {
                     [name: string]: unknown;

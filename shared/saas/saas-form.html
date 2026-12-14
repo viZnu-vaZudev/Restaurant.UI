@@ -1,5 +1,5 @@
 <h3>{{ action().title }}</h3>
-<form [formGroup]="form()" (ngSubmit)="submit()" novalidate>
+<form [formGroup]="form()" (ngSubmit)="submit()" (input)="reviewing.set(false)" (change)="reviewing.set(false)" novalidate>
   <div class="saas-fields">
     @for (field of action().fields; track field.key) {
       @let fieldId = action().id + '-' + field.key;
@@ -33,7 +33,8 @@
       </div>
     }
   </div>
-  <button type="submit" [attr.aria-disabled]="pending() || null">{{ pending() ? 'Saving…' : action().submitLabel }}</button>
+  @if (reviewing()) { <p role="status">Review the selected target and values above before confirming {{ action().title }}.</p><button type="submit" [disabled]="pending()">{{ pending() ? 'Saving…' : 'Confirm ' + action().submitLabel }}</button><button type="button" class="secondary" (click)="reviewing.set(false)" [disabled]="pending()">Keep editing</button> }
+  @else { <button type="submit" [disabled]="pending()">{{ action().submitLabel }}</button> }
   @if (notice(); as message) { <p role="status">{{ message }}</p> }
   @if (error(); as message) { <p class="saas-error" role="alert">{{ message }}</p> }
 </form>

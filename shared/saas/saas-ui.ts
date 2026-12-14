@@ -21,6 +21,7 @@ export interface SaasField {
 export type SaasValues = Readonly<Record<string, string>>;
 
 export interface SaasAction {
+  readonly requiresConfirmation?: boolean;
   readonly id: string;
   readonly title: string;
   readonly submitLabel: string;
@@ -37,7 +38,7 @@ export interface SaasTable {
 }
 
 export class SaasRequestError extends Error {
-  constructor(readonly status: number) {
+  constructor(readonly status: number, readonly detail?: string) {
     super(`SaaS request failed (${status})`);
   }
 }
@@ -47,6 +48,7 @@ export class SaasFormError extends Error {}
 export function failureMessage(error: unknown): string {
   if (error instanceof SaasFormError) return error.message;
   if (error instanceof SaasRequestError) {
+    if (error.detail) return error.detail;
     switch (error.status) {
       case 400:
       case 422:
