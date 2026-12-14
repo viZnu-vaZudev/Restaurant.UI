@@ -1,0 +1,47 @@
+@use '../../../shared/design-system/breakpoints' as bp;
+.ga-shell { max-width: 100rem; }
+.ga-shell-header { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding-block: var(--space-3); margin-bottom: var(--space-4); }
+.ga-wordmark { color: var(--text); font-size: var(--text-section); font-weight: var(--weight-bold); letter-spacing: -.05em; text-decoration: none; }
+.ga-wordmark span { color: var(--brand); }
+.ga-app-title { font-size: var(--text-body); margin: 0 auto 0 0; letter-spacing: normal; }
+.ga-session { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-6); }
+.ga-session p { margin: 0; }
+.ga-welcome { max-width: 40rem; padding-block: var(--space-8); }
+.ga-welcome h2 { font-size: var(--text-page); }
+.ga-eyebrow { color: var(--text); font-size: var(--text-small); font-weight: var(--weight-semibold); text-transform: uppercase; letter-spacing: .1em; }
+.ga-page { margin-block: var(--space-6); }
+.ga-page-heading, .ga-card-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-5); }
+.ga-page-heading h2 { font-size: var(--text-page); margin-block: var(--space-2); }
+.ga-page-heading h2 span { font-weight: var(--weight-regular); }
+.ga-page-heading p, .ga-card-heading p, .ga-card-heading h3 { margin: 0; }
+.ga-metric-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); margin-block: var(--space-5); }
+.ga-metric p { color: var(--muted); margin-bottom: var(--space-3); }
+.ga-metric strong { display: block; font-size: var(--text-page); line-height: 1.3; overflow-wrap: anywhere; }
+.ga-metric small { display: block; color: var(--muted); margin-top: var(--space-2); }
+.ga-dashboard-grid, .ga-dashboard-lower { display: grid; gap: var(--space-4); margin-block: var(--space-4); align-items: start; }
+.ga-dashboard-grid > *, .ga-dashboard-lower > * { min-width: 0; }
+.ga-chart svg { width: 100%; height: auto; overflow: visible; }
+.ga-chart-grid { fill: none; stroke: var(--outline); stroke-width: 1; }
+.ga-chart-line { fill: none; stroke: var(--review); stroke-width: 3; }
+.ga-chart-point { fill: var(--review); stroke: var(--surface); stroke-width: 2; }
+.ga-chart text { fill: var(--muted); font-size: var(--text-small); }
+.ga-caption { color: var(--muted); font-size: var(--text-small); margin-top: var(--space-3); }
+.ga-status-list, .ga-record-cards { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
+.ga-status-list li { display: flex; justify-content: space-between; gap: var(--space-3); background: var(--soft); padding: var(--space-3); border-radius: var(--radius-control); }
+.ga-record-cards li { display: grid; gap: var(--space-1); border: 1px solid var(--outline); border-radius: var(--radius-control); padding: var(--space-4); overflow-wrap: anywhere; }
+.ga-record-cards span, .ga-record-cards small { color: var(--muted); }
+.ga-list { margin-block: var(--space-4); }
+.ga-list-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: var(--space-3); align-items: end; margin-block: var(--space-5); }
+.ga-list-filters label { display: block; margin-bottom: var(--space-1); font-weight: var(--weight-semibold); }
+.ga-pagination { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+.ga-operation summary { min-height: var(--control-height); display: list-item; cursor: pointer; font-weight: var(--weight-semibold); }
+.ga-operation[open] summary { margin-bottom: var(--space-5); }
+.ga-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ga-print-frame { position: fixed; width: 1px; height: 1px; border: 0; left: 0; bottom: 0; opacity: 0; pointer-events: none; }
+.ga-print-document { color: var(--ink); background: var(--paper); padding: var(--space-6); }
+.ga-print-document table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.ga-print-document th, .ga-print-document td { text-align: left; padding: var(--space-2); border-bottom: 1px solid var(--outline); overflow-wrap: anywhere; font-size: var(--text-small); }
+@media (min-width: bp.$tablet) { .ga-dashboard-lower { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (min-width: bp.$desktop) { .ga-dashboard-grid { grid-template-columns: 2fr 1fr 1fr; } .ga-metric-grid { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+@media (max-width: (bp.$tablet - 1px)) { .ga-shell-header { gap: var(--space-2); } .ga-page-heading { align-items: start; } .ga-list-filters { grid-template-columns: minmax(0,1fr); } .ga-pagination { justify-content: space-between; } }
+@media print { .ga-print-document { margin: 0; padding: 0; } .ga-print-document thead { display: table-header-group; } .ga-print-document tr { break-inside: avoid; } }

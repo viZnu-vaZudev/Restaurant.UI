@@ -13,13 +13,16 @@ import { AdminWorkspace } from './saas/admin-workspace';
 export class IdentityHome {
   protected readonly heading = 'Global administration';
   protected readonly accountType = 'platform administrator';
-  protected readonly loginUrl = '/api/v1/session/login?app=globalAdmin';
+  protected get loginUrl(): string { return '/api/v1/session/login?app=globalAdmin&returnUrl=' + encodeURIComponent(location.pathname + location.search + location.hash); }
+  protected readonly dark = signal(false);
+  protected toggleTheme(): void { const dark = !this.dark(); this.dark.set(dark); document.documentElement.dataset['theme'] = dark ? 'dark' : 'light'; try { localStorage.setItem('easymenu-admin-theme', dark ? 'dark' : 'light'); } catch { /* Theme remains usable without browser storage. */ } }
   private readonly injector = inject(Injector);
   private readonly signInLink = viewChild<ElementRef<HTMLAnchorElement>>('signInLink');
   protected readonly state = signal<SessionState>({ kind: 'loading' });
   protected readonly session = new IdentitySession('globalAdmin', inject(IDENTITY_API), this.state.set);
 
   constructor() {
+    try { const dark = localStorage.getItem('easymenu-admin-theme') === 'dark'; this.dark.set(dark); document.documentElement.dataset['theme'] = dark ? 'dark' : 'light'; } catch { document.documentElement.dataset['theme'] = 'light'; }
     inject(DestroyRef).onDestroy(() => this.session.destroy());
     void this.session.load();
   }

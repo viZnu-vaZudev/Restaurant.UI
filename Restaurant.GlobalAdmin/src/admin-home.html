@@ -1,13 +1,13 @@
-<main>
-  <h1>{{ heading }}</h1>
-  <section class="surface" aria-label="Session">
+<main class="ga-shell">
+  <header class="ga-shell-header"><a class="ga-wordmark" href="/global-admin/" aria-label="EasyMenu Global Admin home">easymenu<span>.</span></a><h1 class="ga-app-title">{{ heading }}</h1><button class="secondary" type="button" [attr.aria-pressed]="dark()" (click)="toggleTheme()">{{ dark() ? 'Light mode' : 'Dark mode' }}</button></header>
+  <section class="surface ga-session" aria-label="Session">
     @let current = state();
     @switch (current.kind) {
       @case ('loading') {
         <p role="status">Checking your session…</p>
       }
       @case ('anonymous') {
-        <p>Sign in with your {{ accountType }} account to continue.</p>
+        <div class="ga-welcome"><p class="ga-eyebrow">EasyMenu administration</p><h2>Your platform, clearly in focus.</h2><p>Sign in with your {{ accountType }} account to continue. Privileged access is protected with authenticator verification.</p></div>
         <a #signInLink class="action" [href]="loginUrl">Sign in</a>
       }
       @case ('denied') {
@@ -31,6 +31,6 @@
     }
   </section>
   @if (current.kind === 'signedIn') {
-    <restaurant-admin-workspace />
+    <restaurant-admin-workspace [displayName]="current.displayName || 'Global Admin'" />
   }
 </main>

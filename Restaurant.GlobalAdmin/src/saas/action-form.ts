@@ -36,6 +36,7 @@ function fieldValidators(field: SaasField): ValidatorFn[] {
 export class SaasActionForm {
   readonly action = input.required<SaasAction>();
   protected readonly pending = signal(false);
+  protected readonly reviewing = signal(false);
   protected readonly notice = signal('');
   protected readonly error = signal('');
   protected readonly form = computed(() => new FormRecord(
@@ -57,6 +58,7 @@ export class SaasActionForm {
       return;
     }
 
+    if (action.requiresConfirmation && !this.reviewing()) { this.reviewing.set(true); return; }
     this.pending.set(true);
     try {
       const values = Object.fromEntries(
@@ -70,6 +72,7 @@ export class SaasActionForm {
       }
       await action.execute(values, this.request.id);
       this.request = undefined;
+      this.reviewing.set(false);
       form.reset();
       this.notice.set(action.successMessage ?? 'Saved.');
     } catch (error) {

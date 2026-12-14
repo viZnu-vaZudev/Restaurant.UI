@@ -1,4 +1,5 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { KeyValuePipe } from '@angular/common';
+import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import type { components } from '../../../shared/saas-api.generated';
 import { dateTime, failureMessage, rupees, type SaasTable } from '../../../shared/saas/saas-ui';
 import { AccessManagement } from './access-management';
@@ -6,19 +7,28 @@ import { SaasActionForm } from './action-form';
 import { adminActions } from './admin-actions';
 import { adminPages, permissions as p, table, type AdminPage } from './admin-data';
 import { SaasDataTable } from './data-table';
+import { AdminDashboard } from '../workspace/dashboard';
+import { AdminRecordList, type RecordSelection } from '../workspace/record-list';
+import { AdminRevenue } from '../workspace/revenue';
 import { read, saas, write, type Mutation } from './saas-api';
 
 type Schemas = components['schemas'];
 
 @Component({
   selector: 'restaurant-admin-workspace',
-  imports: [SaasActionForm, SaasDataTable, AccessManagement],
+  imports: [KeyValuePipe, SaasActionForm, SaasDataTable, AccessManagement, AdminDashboard, AdminRecordList, AdminRevenue],
   templateUrl: './admin-workspace.html',
 })
 export class AdminWorkspace {
+  readonly displayName = input('Global Admin');
   private readonly granted = signal<string[]>([]);
   private activeRequest: AbortController | undefined;
-  protected readonly page = signal<AdminPage>('tenants');
+  private selection?: RecordSelection;
+  protected readonly page = signal<AdminPage>((new URLSearchParams(location.search).get('view') ?? 'dashboard') as AdminPage);
+  protected readonly permission = p;
+  protected readonly mayReadTenants = computed(() => this.may(p.tenantRead));
+  protected readonly mayReadAudit = computed(() => this.may(p.auditRead));
+  protected readonly selectedPlan = computed(() => this.plans().find(plan => plan.id === this.planId()));
   protected readonly pages = computed(() =>
     adminPages.filter((entry) => entry.permissions.some((permission) => this.may(permission))),
   );
@@ -26,7 +36,7 @@ export class AdminWorkspace {
   protected readonly error = signal('');
   protected readonly initialized = signal(false);
   protected readonly readyPage = signal<AdminPage | undefined>(undefined);
-  protected readonly tenantId = signal('');
+  protected readonly tenantId = signal(new URLSearchParams(location.search).get('tenant') ?? '');
   protected readonly planId = signal('');
   protected readonly tenants = signal<Schemas['Tenant'][]>([]);
   protected readonly branches = signal<Schemas['Branch'][]>([]);
@@ -59,10 +69,6 @@ export class AdminWorkspace {
     switch (this.page()) {
       case 'tenants':
         if (this.may(p.tenantRead)) {
-          tables.push(
-            table('Tenants', ['Name', 'Status', 'Tenant ID', 'Owner ID'], this.tenants(),
-              (item) => [item.name, item.status, item.id, item.ownerId ?? 'Unassigned']),
-          );
           if (this.tenantId()) {
             tables.push(table('Tenant branches', ['Name', 'Branch ID'], this.branches(), (item) => [item.name, item.id]));
           }
@@ -70,23 +76,10 @@ export class AdminWorkspace {
         break;
       case 'plans':
         if (this.may(p.planRead)) {
-          tables.push(table('Commercial plans', ['Plan', 'Tier', 'Cycle', 'Price per branch', 'Trial', 'Features', 'Limits', 'Availability'],
-            this.plans(), (item) => [
-              item.name, item.tier, item.billingCycle, rupees(item.priceMinor), `${item.trialDays} days`,
-              item.features.join(', ') || '—',
-              Object.entries(item.featureLimits).map(([key, count]) => `${key}: ${count}`).join(', ') || '—',
-              item.active ? 'Available' : 'Inactive',
-            ]));
         }
         break;
       case 'subscriptions':
         if (this.may(p.subscriptionRead)) {
-          if (this.tenantId()) {
-            tables.push(
-              table('Subscriptions', ['ID', 'Status', 'Branches', 'Price', 'Starts', 'Ends'], this.subscriptions(),
-                (item) => [item.id, item.status, item.branchCount, rupees(item.priceMinor), dateTime(item.startsAt), dateTime(item.endsAt)]),
-            );
-          }
           tables.push(table('Renewal reminders', ['Tenant', 'Subscription', 'Due date'], this.reminders(),
             (item) => [this.tenantName(item.tenantId), item.subscriptionId, dateTime(item.dueAt)]));
         }
@@ -140,11 +133,16 @@ export class AdminWorkspace {
   });
 
   constructor() {
+    const restorePage = () => { this.page.set((new URLSearchParams(location.search).get('view') ?? 'dashboard') as AdminPage); this.tenantId.set(new URLSearchParams(location.search).get('tenant') ?? ''); void this.load(); };
+    window.addEventListener('popstate', restorePage);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('popstate', restorePage));
     inject(DestroyRef).onDestroy(() => this.activeRequest?.abort());
     void this.load();
   }
 
   protected show(page: AdminPage): void {
+    if (!this.pages().some(item => item.key === page)) return;
+    const url = new URL(location.href); url.searchParams.set('view', page); history.pushState(null, '', url);
     if (this.page() === page) return;
     this.page.set(page);
     this.readyPage.set(undefined);
@@ -153,6 +151,7 @@ export class AdminWorkspace {
   }
 
   protected selectTenant(id: string): void {
+    const url = new URL(location.href); url.searchParams.set('tenant', id); history.replaceState(null, '', url);
     if (this.tenantId() !== id) {
       this.tenantId.set(id);
       this.branches.set([]);
@@ -160,6 +159,12 @@ export class AdminWorkspace {
       this.payments.set([]);
       void this.load();
     }
+  }
+
+  protected selectRecord(selection: RecordSelection): void {
+    if (selection.resource === 'tenants') { this.selectTenant(selection.record.id); }
+    else if (selection.resource === 'plans') { const plan = selection.record as Schemas['Plan']; this.plans.update(items => items.some(item => item.id === plan.id) ? items : [plan, ...items]); this.planId.set(plan.id); }
+    else { this.selection = selection; const id = (selection.record as Schemas['Subscription'] | Schemas['AdminPayment']).tenantId; if (id === this.tenantId()) void this.load(); else this.selectTenant(id); }
   }
 
   protected async inspectGrant(id: string): Promise<void> {
@@ -184,17 +189,26 @@ export class AdminWorkspace {
       const grants = await read(saas.GET('/api/v1/saas/admin/permissions', { signal }));
       if (signal.aborted) return;
       this.granted.set(grants.items);
+      if (!this.may(p.tenantRead)) { this.tenants.set([]); this.branches.set([]); }
+      if (!this.may(p.planRead)) this.plans.set([]);
+      if (!this.may(p.subscriptionRead)) this.subscriptions.set([]);
+      if (!this.may(p.subscriptionRead) && !this.may(p.paymentVerify)) this.payments.set([]);
       this.initialized.set(true);
       const first = this.pages()[0];
       if (!first) return;
-      if (!this.pages().some((item) => item.key === this.page())) this.page.set(first.key);
+      if (!this.pages().some((item) => item.key === this.page())) { this.page.set(first.key); const url = new URL(location.href); url.searchParams.set('view', first.key); history.replaceState(null, '', url); }
       if (this.may(p.tenantRead)) {
         const { items } = await read(saas.GET('/api/v1/saas/admin/tenants', { signal }));
         if (signal.aborted) return;
         this.tenants.set(items);
-        this.tenantId.set(items.find((item) => item.id === this.tenantId())?.id ?? items[0]?.id ?? '');
+        if (!this.tenantId()) this.tenantId.set(new URLSearchParams(location.search).get('tenant') ?? items[0]?.id ?? '');
       }
       const tenantId = this.tenantId();
+      if (tenantId && this.may(p.tenantRead) && !this.tenants().some(item => item.id === tenantId)) {
+        const selected = await read(saas.GET('/api/v1/saas/admin/tenants/{tenantId}', { signal, params: { path: { tenantId } } }));
+        if (signal.aborted) return;
+        this.tenants.update(items => [selected, ...items]);
+      }
       const params = { path: { tenantId } };
       const commit = <T>(request: Promise<{ data?: { items: T[] }; response: Response }>, set: (items: T[]) => void) =>
         read(request).then((result) => { if (!signal.aborted) set(result.items); });
@@ -241,7 +255,18 @@ export class AdminWorkspace {
           }
           break;
       }
-      if (!signal.aborted) this.readyPage.set(this.page());
+      if (!signal.aborted) {
+        const selected = this.selection;
+        if (selected?.resource === 'subscriptions' && this.may(p.subscriptionRead)) {
+          const record = selected.record as Schemas['Subscription'];
+          if (record.tenantId === tenantId) this.subscriptions.update(items => items.some(item => item.id === record.id) ? items : [record, ...items]);
+        }
+        if (selected?.resource === 'payments' && (this.may(p.subscriptionRead) || this.may(p.paymentVerify))) {
+          const record = selected.record as Schemas['AdminPayment'];
+          if (record.tenantId === tenantId) this.payments.update(items => items.some(item => item.id === record.id) ? items : [record, ...items]);
+        }
+        this.readyPage.set(this.page());
+      }
     } catch (error) {
       if (!signal.aborted) this.error.set(failureMessage(error));
     } finally {
@@ -249,7 +274,7 @@ export class AdminWorkspace {
     }
   }
 
-  private may(permission: string): boolean {
+  protected may(permission: string): boolean {
     return this.granted().includes(permission);
   }
 
@@ -259,6 +284,8 @@ export class AdminWorkspace {
 
   private async mutate(request: Mutation): Promise<void> {
     await write(request);
+    this.selection = undefined;
+    if (this.page() === 'plans') this.planId.set('');
     this.access.set(undefined);
     void this.load();
   }

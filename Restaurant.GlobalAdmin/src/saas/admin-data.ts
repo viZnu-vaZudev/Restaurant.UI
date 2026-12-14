@@ -23,10 +23,13 @@ export const permissions = {
 };
 
 export const adminPages = [
+  { key: 'dashboard', label: 'Dashboard', permissions: [permissions.platformRead] },
   { key: 'tenants', label: 'Tenants and branches', permissions: [permissions.tenantRead, permissions.tenantWrite] },
   { key: 'plans', label: 'Plans', permissions: [permissions.planRead, permissions.planWrite] },
-  { key: 'subscriptions', label: 'Subscriptions and payments', permissions: [permissions.subscriptionRead, permissions.subscriptionWrite, permissions.paymentVerify] },
-  { key: 'platform', label: 'Platform', permissions: [permissions.platformRead, permissions.settingsRead, permissions.settingsWrite] },
+  { key: 'subscriptions', label: 'Billing', permissions: [permissions.subscriptionRead, permissions.subscriptionWrite, permissions.paymentVerify] },
+  { key: 'revenue', label: 'Revenue & costs', permissions: [permissions.platformRead] },
+  { key: 'reports', label: 'Reports', permissions: [permissions.platformRead] },
+  { key: 'platform', label: 'Settings', permissions: [permissions.platformRead, permissions.settingsRead, permissions.settingsWrite] },
   { key: 'support', label: 'Support and announcements', permissions: [permissions.supportRead, permissions.supportWrite, permissions.supportAccess, permissions.announcementRead, permissions.announcementWrite] },
   { key: 'audit', label: 'Audit and permissions', permissions: [permissions.auditRead, permissions.permissionsManage] },
 ] as const;

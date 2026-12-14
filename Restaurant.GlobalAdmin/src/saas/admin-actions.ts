@@ -269,5 +269,5 @@ export function adminActions(page: AdminPage, model: ActionContext): SaasAction[
       }
       break;
   }
-  return actions;
+  return actions.map(action => ['admin-payment-review', 'admin-transition-subscription', 'admin-support-grant', 'admin-support-revoke', 'admin-ai-settings'].includes(action.id) ? { ...action, requiresConfirmation: true } : action);
 }
