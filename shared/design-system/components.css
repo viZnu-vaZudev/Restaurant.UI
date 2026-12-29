@@ -71,3 +71,4 @@ restaurant-public-menu del { color: var(--muted); margin-inline-end: var(--space
 .ga-shell .ga-inner-tabs button[aria-selected='true'] { color: var(--primary); border-bottom-color: var(--primary); }
 
 .ga-shell .ga-theme-toggle { width: var(--control-height); padding: 0; border-radius: 50%; font-size: 1.25rem; }
+.identity-global-admin { color: var(--text); }
