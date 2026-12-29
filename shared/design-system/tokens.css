@@ -102,3 +102,67 @@
   --soft: #292032;
   --review: #c58af3;
 }
+
+/* Issuer presentation hint scopes the Global Admin sign-in and MFA theme. */
+.identity-global-admin {
+  --background: #f6f0fc;
+  --surface: #fff;
+  --text: #17151c;
+  --muted: #68616f;
+  --primary: #7026a0;
+  --on-primary: #fff;
+  --outline: #e9e4ee;
+  --soft: #f6f0fc;
+  --focus: #7026a0;
+}
+@media (prefers-color-scheme: dark) {
+  .identity-global-admin:not(.theme-explicit-light) {
+    color-scheme: dark;
+    --background: #16121c;
+    --surface: #201a28;
+    --text: #f5f1fa;
+    --muted: #c1b6cb;
+    --primary: #c58af3;
+    --on-primary: #20102e;
+    --outline: #493d56;
+    --soft: #292032;
+    --focus: #c58af3;
+  }
+}
+
+.ga-shell {
+  --map-dot: #b98ad0;
+  --pending-fill: #ffe36b;
+  --status-trial: #e3c7f6;
+  --status-expired: #e1e1e7;
+  --status-suspended: #f8cbbb;
+  --status-active: #a3d8c1;
+  --status-other: #c9b5d9;
+  --info-soft: #f3eafa;
+  --focus: #7026a0;
+  --brand: #7026a0;
+}
+[data-theme='dark'] .ga-shell {
+  --map-dot: #9768b0;
+  --info-soft: #382346;
+  --focus: #d3a2f4;
+  --brand: #c58af3;
+  --success: #94d3b0;
+  --destructive: #ffadb9;
+  --error-soft: #44212d;
+  --disabled-background: #38303f;
+  --disabled-text: #c2b6cc;
+}
+
+.identity-global-admin.theme-explicit-dark {
+    color-scheme: dark;
+    --background: #16121c;
+    --surface: #201a28;
+    --text: #f5f1fa;
+    --muted: #c1b6cb;
+    --primary: #c58af3;
+    --on-primary: #20102e;
+    --outline: #493d56;
+    --soft: #292032;
+    --focus: #c58af3;
+}

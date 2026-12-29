@@ -10,6 +10,7 @@ on:
       - feature/m02-enh-01-access-management
       - feature/module-04-offers-public-menu
       - feature/global-admin-integrated
+      - feature/global-admin-lavender
   pull_request:
     branches: [main]
 
