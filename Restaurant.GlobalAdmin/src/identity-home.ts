@@ -30,9 +30,9 @@ export class IdentityHome {
     void this.session.load();
   }
 
-  protected async signOut(button: HTMLButtonElement): Promise<void> {
+  protected async signOut(button: HTMLButtonElement, restoreAfterDrawer = false): Promise<void> {
     const document = button.ownerDocument;
-    const restoreFocus = document.activeElement === button;
+    const restoreFocus = restoreAfterDrawer || document.activeElement === button;
     await this.session.signOut();
 
     if (restoreFocus && this.state().kind === 'anonymous') {

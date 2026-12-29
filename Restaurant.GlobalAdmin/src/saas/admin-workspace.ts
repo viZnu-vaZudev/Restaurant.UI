@@ -184,6 +184,10 @@ export class AdminWorkspace {
 
   protected drillDown(target: { page: 'tenants' | 'audit' | 'subscriptions'; status?: string }): void {
     const url = new URL(location.href);
+    if (target.page === 'audit') {
+      url.searchParams.set('section', 'history');
+      this.auditPanel.set('history');
+    }
     if (target.status) {
       const prefix = target.page === 'subscriptions' ? 'payments' : 'tenants';
       url.searchParams.set(prefix + 'Status', target.status);

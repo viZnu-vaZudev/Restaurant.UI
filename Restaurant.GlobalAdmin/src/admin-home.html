@@ -30,7 +30,7 @@
     }
   </section> }
   @if (current.kind === 'signedIn') {
-    <restaurant-admin-workspace [displayName]="current.displayName || 'Global Admin'" (signOutRequested)="signOut($event)">
+    <restaurant-admin-workspace [displayName]="current.displayName || 'Global Admin'" (signOutRequested)="signOut($event, true)">
       <section class="ga-profile" aria-label="Session">
         <span class="ga-avatar" aria-hidden="true">{{ (current.displayName || 'GA').slice(0, 2).toUpperCase() }}</span>
         <span class="ga-profile-name">{{ current.displayName || 'Global Admin' }}</span>
