@@ -77,3 +77,28 @@
   --disabled-background: #343943;
   --disabled-text: #c3c8d0;
 }
+
+.ga-shell {
+  --background: #fff;
+  --surface: #fff;
+  --text: #17151c;
+  --muted: #68616f;
+  --primary: #7026a0;
+  --on-primary: #fff;
+  --outline: #e9e4ee;
+  --soft: #f6f0fc;
+  --review: #7026a0;
+  --shadow: none;
+  --radius-card: 12px;
+}
+[data-theme='dark'] .ga-shell {
+  --background: #16121c;
+  --surface: #201a28;
+  --text: #f5f1fa;
+  --muted: #c1b6cb;
+  --primary: #c58af3;
+  --on-primary: #20102e;
+  --outline: #493d56;
+  --soft: #292032;
+  --review: #c58af3;
+}

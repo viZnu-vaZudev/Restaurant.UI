@@ -1,0 +1,26 @@
+@use '../../../shared/design-system/breakpoints' as bp;
+.ga-shell {
+  background: var(--background);
+  min-height: 100dvh;
+}
+.ga-shell .surface { box-shadow: none; border: 0; border-radius: 0; }
+.ga-shell .ga-session { border-bottom: 1px solid var(--outline); padding-block: var(--space-3); }
+.ga-shell .ga-page { margin-top: var(--space-4); }
+.ga-shell .ga-dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+.ga-shell .ga-chart { border-bottom: 1px solid var(--outline); }
+.ga-shell .ga-chart svg { max-height: 220px; }
+.ga-shell .ga-metric-grid { background: transparent; }
+.ga-shell .ga-metric { padding: var(--space-3); }
+.ga-shell .ga-metric strong { font-weight: 400; }
+.ga-shell .ga-status-list li { background: transparent; border-bottom: 1px solid var(--outline); border-radius: 0; }
+.ga-shell .saas-menu { background: var(--soft); border: 0; box-shadow: none; border-radius: 0; }
+.ga-shell .ga-network { min-height: 18rem; border-bottom: 1px solid var(--outline); }
+.ga-shell .ga-network-pattern { height: 11rem; opacity: .45; background-image: radial-gradient(var(--primary) 1px, transparent 1px); background-size: 7px 7px; border-radius: 45% 35% 50% 30%; margin-block: var(--space-6); }
+.ga-shell .ga-dashboard-lower > article { border-top: 1px solid var(--outline); }
+.ga-shell .ga-record-cards li { border: 0; border-bottom: 1px solid var(--outline); border-radius: 0; padding-inline: 0; }
+@media (min-width: bp.$desktop) {
+  .ga-shell { padding-left: 264px; }
+  .ga-shell .saas-menu { position: fixed; top: 0; bottom: 0; left: 0; width: 232px; display: flex; flex-direction: column; flex-wrap: nowrap; padding: 104px 16px 32px; overflow-y: auto; }
+  .ga-shell .ga-wordmark { position: fixed; left: 28px; top: 28px; z-index: 1; }
+  .ga-shell .ga-dashboard-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+}
