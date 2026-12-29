@@ -1,5 +1,5 @@
 @use '../../../shared/design-system/breakpoints' as bp;
-.ga-shell { background: var(--background); min-height: 100dvh; max-width: none; color-scheme: light; }
+.ga-shell { position: relative; background: var(--background); min-height: 100dvh; max-width: none; color-scheme: light; }
 [data-theme='dark'] .ga-shell { color-scheme: dark; }
 .ga-shell .surface { box-shadow: none; border: 0; border-radius: 0; padding: var(--space-4) 0; }
 .ga-shell .ga-session { border-bottom: 1px solid var(--outline); padding-block: var(--space-3); }
@@ -79,6 +79,8 @@ body.ga-navigation-open { overflow: hidden; }
 @media (min-width: bp.$tablet) { .ga-shell .ga-editorial-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
 @media (min-width: bp.$desktop) {
   .ga-shell:has(restaurant-admin-workspace) { padding-left: 272px; height: 100dvh; overflow-y: auto; }
+  .ga-shell:has(restaurant-admin-workspace) .ga-shell-header { position: absolute; top: 24px; right: 32px; margin: 0; padding: 0; z-index: 2; }
+  .ga-overview > .ga-page-heading { padding-inline-end: 64px; }
   .ga-desktop-sidebar { display: block; position: fixed; top: 0; bottom: 0; left: 0; width: 232px; background: var(--soft); padding: 112px 16px 132px; overflow-y: auto; }
   .ga-shell:has(restaurant-admin-workspace) .ga-wordmark { position: fixed; left: 28px; top: 30px; z-index: 2; }
   .ga-shell .ga-profile { position: fixed; bottom: 0; left: 16px; width: 200px; min-height: 112px; margin-top: 0; background: var(--soft); z-index: 2; }

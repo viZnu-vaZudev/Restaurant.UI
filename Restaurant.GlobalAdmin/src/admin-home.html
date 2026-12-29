@@ -1,6 +1,6 @@
 <main class="ga-shell">
   @let current = state();
-  <header class="ga-shell-header"><a class="ga-wordmark" href="/global-admin/" aria-label="EasyMenu Global Admin home">easymenu<span>.</span></a><h1 class="ga-app-title">{{ heading }}</h1><button class="secondary" type="button" [attr.aria-pressed]="dark()" (click)="toggleTheme()">{{ dark() ? 'Light mode' : 'Dark mode' }}</button></header>
+  <header class="ga-shell-header"><a class="ga-wordmark" href="/global-admin/" aria-label="EasyMenu Global Admin home">easymenu<span>.</span></a><h1 class="ga-app-title">{{ heading }}</h1><button class="secondary ga-theme-toggle" type="button" [attr.aria-label]="dark() ? 'Light mode' : 'Dark mode'" [attr.aria-pressed]="dark()" (click)="toggleTheme()"><span aria-hidden="true">{{ dark() ? '☀' : '☾' }}</span></button></header>
   @if (current.kind !== 'signedIn') { <section class="surface ga-session" aria-label="Session">
 
     @switch (current.kind) {

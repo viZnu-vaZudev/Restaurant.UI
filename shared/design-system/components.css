@@ -69,3 +69,5 @@ restaurant-public-menu del { color: var(--muted); margin-inline-end: var(--space
 .ga-shell .ga-inner-tabs { display: flex; gap: var(--space-2); border-bottom: 1px solid var(--outline); margin-block: var(--space-4); }
 .ga-shell .ga-inner-tabs button { background: transparent; color: var(--muted); border-radius: 0; border-bottom: 2px solid transparent; }
 .ga-shell .ga-inner-tabs button[aria-selected='true'] { color: var(--primary); border-bottom-color: var(--primary); }
+
+.ga-shell .ga-theme-toggle { width: var(--control-height); padding: 0; border-radius: 50%; font-size: 1.25rem; }
