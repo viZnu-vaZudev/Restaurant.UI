@@ -33,6 +33,7 @@
     <restaurant-admin-workspace [displayName]="current.displayName || 'Global Admin'" (signOutRequested)="signOut($event, true)">
       <section class="ga-profile" aria-label="Session">
         <span class="ga-avatar" aria-hidden="true">{{ (current.displayName || 'GA').slice(0, 2).toUpperCase() }}</span>
+        <span class="ga-sr-only" role="status">{{ current.displayName ? 'Signed in as ' + current.displayName : 'Signed in' }}</span>
         <span class="ga-profile-name">{{ current.displayName || 'Global Admin' }}</span>
         @if (current.signOutFailed) { <p role="alert">We couldn't confirm sign-out. Try again.</p> }
         <button #signOutButton type="button" class="secondary" [attr.aria-disabled]="current.signingOut || null" (click)="signOut(signOutButton)">{{ current.signingOut ? 'Signing out…' : 'Sign out' }}</button>
