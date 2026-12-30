@@ -19,14 +19,14 @@ export class AdminRevenue {
     window.addEventListener('popstate', restore);
     inject(DestroyRef).onDestroy(() => { this.request?.abort(); window.removeEventListener('popstate', restore); }); void this.load();
   }
-  protected inputDate(value: string): string { const date = new Date(value); return value && Number.isFinite(date.valueOf()) ? date.toISOString().slice(0, 16) : ''; }
+  protected inputDate(value: string): string { const date = new Date(value); return value && Number.isFinite(date.valueOf()) ? new Date(date.valueOf() + 330 * 60_000).toISOString().slice(0, 16) : ''; }
   protected filter(from: string, to: string): void {
-    this.from.set(from ? new Date(from + 'Z').toISOString() : ''); this.to.set(to ? new Date(to + 'Z').toISOString() : '');
+    this.from.set(from ? new Date(from + '+05:30').toISOString() : ''); this.to.set(to ? new Date(to + '+05:30').toISOString() : '');
     const url = new URL(location.href); url.searchParams.set('revenueFrom', this.from()); url.searchParams.set('revenueTo', this.to()); history.pushState(null, '', url); void this.load();
   }
   private query() { return { from: this.from() || undefined, to: this.to() || undefined }; }
   protected async load(): Promise<void> {
-    if ([this.from(), this.to()].some(value => value && !Number.isFinite(new Date(value).valueOf()))) { this.error.set('Enter valid UTC dates or clear the period filters.'); this.data.set(undefined); return; }
+    if ([this.from(), this.to()].some(value => value && !Number.isFinite(new Date(value).valueOf()))) { this.error.set('Enter valid Asia/Kolkata dates or clear the period filters.'); this.data.set(undefined); return; }
     if (this.from() && this.to() && this.from() >= this.to()) { this.error.set('The end must follow the start.'); this.data.set(undefined); return; }
     this.request?.abort(); const request = this.request = new AbortController(); this.loading.set(true); this.error.set(''); this.data.set(undefined);
     try { const result = await read(saas.GET('/api/v1/saas/admin/reports/revenue', { signal: request.signal, params: { query: this.query() } })); if (!request.signal.aborted) this.data.set(result); }

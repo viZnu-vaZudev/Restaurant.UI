@@ -18,7 +18,7 @@
               "../shared/foundation.css",
               "../shared/saas/saas.css",
               "../shared/design-system/responsive.scss",
-              "src/workspace/global-admin.scss"
+              "src/workspace/global-admin.scss", "src/workspace/lavender.scss"
             ],
             "baseHref": "/global-admin/"
           },

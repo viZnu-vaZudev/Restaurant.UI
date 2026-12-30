@@ -15,21 +15,24 @@ export class IdentityHome {
   protected readonly accountType = 'platform administrator';
   protected get loginUrl(): string { return '/api/v1/session/login?app=globalAdmin&returnUrl=' + encodeURIComponent(location.pathname + location.search + location.hash); }
   protected readonly dark = signal(false);
-  protected toggleTheme(): void { const dark = !this.dark(); this.dark.set(dark); document.documentElement.dataset['theme'] = dark ? 'dark' : 'light'; try { localStorage.setItem('easymenu-admin-theme', dark ? 'dark' : 'light'); } catch { /* Theme remains usable without browser storage. */ } }
+  protected toggleTheme(): void { const dark = !this.dark(); this.dark.set(dark); document.documentElement.dataset['theme'] = dark ? 'dark' : 'light'; this.themeCookie(dark); try { localStorage.setItem('easymenu-admin-theme', dark ? 'dark' : 'light'); } catch { /* Theme remains usable without browser storage. */ } }
+  private themeCookie(dark: boolean): void {
+    document.cookie = 'easymenu-admin-theme=' + (dark ? 'dark' : 'light') + '; Path=/; SameSite=Lax; Secure';
+  }
   private readonly injector = inject(Injector);
   private readonly signInLink = viewChild<ElementRef<HTMLAnchorElement>>('signInLink');
   protected readonly state = signal<SessionState>({ kind: 'loading' });
   protected readonly session = new IdentitySession('globalAdmin', inject(IDENTITY_API), this.state.set);
 
   constructor() {
-    try { const dark = localStorage.getItem('easymenu-admin-theme') === 'dark'; this.dark.set(dark); document.documentElement.dataset['theme'] = dark ? 'dark' : 'light'; } catch { document.documentElement.dataset['theme'] = 'light'; }
+    try { const dark = localStorage.getItem('easymenu-admin-theme') === 'dark'; this.dark.set(dark); document.documentElement.dataset['theme'] = dark ? 'dark' : 'light'; this.themeCookie(dark); } catch { document.documentElement.dataset['theme'] = 'light'; }
     inject(DestroyRef).onDestroy(() => this.session.destroy());
     void this.session.load();
   }
 
-  protected async signOut(button: HTMLButtonElement): Promise<void> {
+  protected async signOut(button: HTMLButtonElement, restoreAfterDrawer = false): Promise<void> {
     const document = button.ownerDocument;
-    const restoreFocus = document.activeElement === button;
+    const restoreFocus = restoreAfterDrawer || document.activeElement === button;
     await this.session.signOut();
 
     if (restoreFocus && this.state().kind === 'anonymous') {

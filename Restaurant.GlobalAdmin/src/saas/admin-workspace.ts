@@ -1,7 +1,8 @@
+import { dateTime } from './admin-time';
 import { KeyValuePipe } from '@angular/common';
-import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import type { components } from '../../../shared/saas-api.generated';
-import { dateTime, failureMessage, rupees, type SaasTable } from '../../../shared/saas/saas-ui';
+import { failureMessage, rupees, type SaasTable } from '../../../shared/saas/saas-ui';
 import { AccessManagement } from './access-management';
 import { SaasActionForm } from './action-form';
 import { adminActions } from './admin-actions';
@@ -20,10 +21,32 @@ type Schemas = components['schemas'];
   templateUrl: './admin-workspace.html',
 })
 export class AdminWorkspace {
+  readonly signOutRequested = output<HTMLButtonElement>();
+  protected drawerSignOut(button: HTMLButtonElement): void {
+    this.closeNavigation();
+    this.signOutRequested.emit(button);
+  }
+  private readonly navigation = viewChild<ElementRef<HTMLDialogElement>>('navigation');
+  private navigationTrigger?: HTMLElement;
+  protected readonly icons: Record<string, string> = { dashboard: '▥', tenants: '▱', plans: '◇', subscriptions: '▣', revenue: '↗', reports: '▥', platform: '⚙', support: '♧', audit: '☷' };
+  protected openNavigation(trigger: HTMLElement): void {
+    this.navigationTrigger = trigger;
+    this.navigation()?.nativeElement.showModal();
+    document.body.classList.add('ga-navigation-open');
+  }
+  protected closeNavigation(): void {
+    this.navigation()?.nativeElement.close();
+    this.navigationClosed();
+  }
+  protected navigationClosed(): void {
+    document.body.classList.remove('ga-navigation-open');
+    this.navigationTrigger?.focus();
+  }
   readonly displayName = input('Global Admin');
   private readonly granted = signal<string[]>([]);
   private activeRequest: AbortController | undefined;
   private selection?: RecordSelection;
+  protected readonly auditPanel = signal<'history' | 'permissions'>(new URLSearchParams(location.search).get('section') === 'permissions' ? 'permissions' : 'history');
   protected readonly page = signal<AdminPage>((new URLSearchParams(location.search).get('view') ?? 'dashboard') as AdminPage);
   protected readonly permission = p;
   protected readonly mayReadTenants = computed(() => this.may(p.tenantRead));
@@ -122,25 +145,34 @@ export class AdminWorkspace {
         }
         break;
       case 'audit':
-        if (this.may(p.auditRead)) {
+        if (this.may(p.auditRead) && this.auditPanel() === 'history') {
           tables.push(table('Audit events', ['When', 'Actor', 'Tenant', 'Action', 'Target', 'Outcome'], this.events(),
             (item) => [dateTime(item.occurredAt), item.actorId, item.tenantId, item.action, item.targetId, item.outcome]));
         }
-        tables.push({ title: 'Your permissions', columns: ['Permission'], rows: this.granted().map((entry) => [entry]) });
+        if (this.auditPanel() === 'permissions') tables.push({ title: 'Your permissions', columns: ['Permission'], rows: this.granted().map((entry) => [entry]) });
         break;
     }
     return tables;
   });
 
   constructor() {
-    const restorePage = () => { this.page.set((new URLSearchParams(location.search).get('view') ?? 'dashboard') as AdminPage); this.tenantId.set(new URLSearchParams(location.search).get('tenant') ?? ''); void this.load(); };
+    const restorePage = () => { this.auditPanel.set(new URLSearchParams(location.search).get('section') === 'permissions' ? 'permissions' : 'history'); this.page.set((new URLSearchParams(location.search).get('view') ?? 'dashboard') as AdminPage); this.tenantId.set(new URLSearchParams(location.search).get('tenant') ?? ''); void this.load(); };
     window.addEventListener('popstate', restorePage);
     inject(DestroyRef).onDestroy(() => window.removeEventListener('popstate', restorePage));
-    inject(DestroyRef).onDestroy(() => this.activeRequest?.abort());
+    inject(DestroyRef).onDestroy(() => { this.activeRequest?.abort(); document.body.classList.remove('ga-navigation-open'); });
     void this.load();
   }
 
+  protected selectAudit(panel: 'history' | 'permissions', focus = false): void {
+    if (panel === 'history' && !this.may(p.auditRead)) return;
+    if (panel === 'permissions' && !this.may(p.permissionsManage)) return;
+    this.auditPanel.set(panel);
+    const url = new URL(location.href); url.searchParams.set('section', panel); history.pushState(null, '', url);
+    if (focus) document.getElementById('audit-tab-' + panel)?.focus();
+  }
+
   protected show(page: AdminPage): void {
+    this.closeNavigation();
     if (!this.pages().some(item => item.key === page)) return;
     const url = new URL(location.href); url.searchParams.set('view', page); history.pushState(null, '', url);
     if (this.page() === page) return;
@@ -148,6 +180,22 @@ export class AdminWorkspace {
     this.readyPage.set(undefined);
     this.access.set(undefined);
     void this.load();
+  }
+
+  protected drillDown(target: { page: 'tenants' | 'audit' | 'subscriptions'; status?: string }): void {
+    const url = new URL(location.href);
+    if (target.page === 'audit') {
+      url.searchParams.set('section', 'history');
+      this.auditPanel.set('history');
+    }
+    if (target.status) {
+      const prefix = target.page === 'subscriptions' ? 'payments' : 'tenants';
+      url.searchParams.set(prefix + 'Status', target.status);
+      url.searchParams.set(prefix + 'Page', '1');
+      url.searchParams.delete(prefix + 'Search');
+    }
+    history.replaceState(null, '', url);
+    this.show(target.page);
   }
 
   protected selectTenant(id: string): void {
@@ -189,6 +237,8 @@ export class AdminWorkspace {
       const grants = await read(saas.GET('/api/v1/saas/admin/permissions', { signal }));
       if (signal.aborted) return;
       this.granted.set(grants.items);
+      if (!this.may(p.auditRead)) this.auditPanel.set('permissions');
+      else if (!this.may(p.permissionsManage)) this.auditPanel.set('history');
       if (!this.may(p.tenantRead)) { this.tenants.set([]); this.branches.set([]); }
       if (!this.may(p.planRead)) this.plans.set([]);
       if (!this.may(p.subscriptionRead)) this.subscriptions.set([]);

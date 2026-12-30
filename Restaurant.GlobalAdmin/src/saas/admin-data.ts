@@ -1,5 +1,6 @@
+import { dateTime } from './admin-time';
 import {
-  dateTime, rupees, type SaasField, type SaasOption, type SaasTable,
+  rupees, type SaasField, type SaasOption, type SaasTable,
 } from '../../../shared/saas/saas-ui';
 
 export const permissions = {
@@ -23,7 +24,7 @@ export const permissions = {
 };
 
 export const adminPages = [
-  { key: 'dashboard', label: 'Dashboard', permissions: [permissions.platformRead] },
+  { key: 'dashboard', label: 'Overview', permissions: [permissions.platformRead] },
   { key: 'tenants', label: 'Tenants and branches', permissions: [permissions.tenantRead, permissions.tenantWrite] },
   { key: 'plans', label: 'Plans', permissions: [permissions.planRead, permissions.planWrite] },
   { key: 'subscriptions', label: 'Billing', permissions: [permissions.subscriptionRead, permissions.subscriptionWrite, permissions.paymentVerify] },
@@ -62,4 +63,4 @@ export function table<T>(
   return { title, columns, rows: items.map((item) => cells(item).map((cell) => cell == null ? '—' : String(cell))) };
 }
 
-export { dateTime, rupees };
+export { rupees };

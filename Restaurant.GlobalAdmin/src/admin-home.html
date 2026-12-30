@@ -1,7 +1,8 @@
 <main class="ga-shell">
-  <header class="ga-shell-header"><a class="ga-wordmark" href="/global-admin/" aria-label="EasyMenu Global Admin home">easymenu<span>.</span></a><h1 class="ga-app-title">{{ heading }}</h1><button class="secondary" type="button" [attr.aria-pressed]="dark()" (click)="toggleTheme()">{{ dark() ? 'Light mode' : 'Dark mode' }}</button></header>
-  <section class="surface ga-session" aria-label="Session">
-    @let current = state();
+  @let current = state();
+  <header class="ga-shell-header"><a class="ga-wordmark" href="/global-admin/" aria-label="EasyMenu Global Admin home">easymenu<span>.</span></a><h1 class="ga-app-title">{{ heading }}</h1><button class="secondary ga-theme-toggle" type="button" [attr.aria-label]="dark() ? 'Light mode' : 'Dark mode'" [attr.aria-pressed]="dark()" (click)="toggleTheme()"><span aria-hidden="true">{{ dark() ? '☀' : '☾' }}</span></button></header>
+  @if (current.kind !== 'signedIn') { <section class="surface ga-session" aria-label="Session">
+
     @switch (current.kind) {
       @case ('loading') {
         <p role="status">Checking your session…</p>
@@ -17,11 +18,9 @@
         <p role="alert">We couldn't check your session.</p>
         <button type="button" (click)="session.load()">Try again</button>
       }
-      @case ('signedIn') {
-        <p role="status">{{ current.displayName ? 'Signed in as ' + current.displayName : 'Signed in' }}</p>
-      }
+
     }
-    @if (current.kind === 'signedIn' || current.kind === 'denied') {
+    @if (current.kind === 'denied') {
       @if (current.signOutFailed) {
         <p role="alert">We couldn't confirm sign-out. Try again.</p>
       }
@@ -29,8 +28,16 @@
         {{ current.signingOut ? 'Signing out…' : 'Sign out' }}
       </button>
     }
-  </section>
+  </section> }
   @if (current.kind === 'signedIn') {
-    <restaurant-admin-workspace [displayName]="current.displayName || 'Global Admin'" />
+    <restaurant-admin-workspace [displayName]="current.displayName || 'Global Admin'" (signOutRequested)="signOut($event, true)">
+      <section class="ga-profile" aria-label="Session">
+        <span class="ga-avatar" aria-hidden="true">{{ (current.displayName || 'GA').slice(0, 2).toUpperCase() }}</span>
+        <span class="ga-sr-only" role="status">{{ current.displayName ? 'Signed in as ' + current.displayName : 'Signed in' }}</span>
+        <span class="ga-profile-name">{{ current.displayName || 'Global Admin' }}</span>
+        @if (current.signOutFailed) { <p role="alert">We couldn't confirm sign-out. Try again.</p> }
+        <button #signOutButton type="button" class="secondary" [attr.aria-disabled]="current.signingOut || null" (click)="signOut(signOutButton)">{{ current.signingOut ? 'Signing out…' : 'Sign out' }}</button>
+      </section>
+    </restaurant-admin-workspace>
   }
 </main>
